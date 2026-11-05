@@ -57,32 +57,36 @@ export function recognitionLoop(video,device,onResult,onError){
  loop();return()=>{stopped=true;clearTimeout(timer);controller?.abort();};
 }
 
-export const PREVIEW={width:640,quality:.6,fps:30};
+export const PREVIEW={width:640,quality:.6,fps:30,maxBufferedBytes:65536,maxInFlight:48};
 export function socketUrl(path){return 'wss://'+location.host+path;}
 export function previewLoop(video,device,onError,onStats){
- let stopped=false,timer,socket,awaiting=false,sent=0,lastSend=0,encoding=false,ready=false,reconnect,watchdog;
- let frames=[],rtts=[];
+ let stopped=false,timer,socket,lastSend=0,encoding=false,ready=false,reconnect,watchdog;
+ let frames=[],rtts=[],pending=[];
  function later(){if(!stopped)timer=setTimeout(send,Math.max(0,1000/PREVIEW.fps-(performance.now()-lastSend)));}
  async function send(){
-  if(stopped||!ready||encoding||awaiting)return;
-  if(socket.bufferedAmount>65536){later();return;}
+  if(stopped||!ready||encoding)return;
+  // ACKs measure delivery, not the sending clock. Stop-and-wait caps FPS at
+  // 1 / network RTT (often 1–2 FPS through a distant relay). Keep only bounded
+  // timestamps in flight, never a queue of encoded images. Skip congested ticks.
+  if(socket.bufferedAmount>PREVIEW.maxBufferedBytes||pending.length>=PREVIEW.maxInFlight){lastSend=performance.now();later();return;}
   encoding=true;lastSend=performance.now();
   // Count JPEG encoding in the frame budget; adding a full interval after it
   // unnecessarily capped the stream below the camera frame rate.
-  try{const blob=await jpeg(video,PREVIEW.width,PREVIEW.quality,PREVIEW.width);if(stopped||socket.readyState!==WebSocket.OPEN)return;sent=performance.now();awaiting=true;socket.send(blob);}
-  catch(e){if(!stopped)onError?.(e);later();}finally{encoding=false;}
+  const connection=socket;
+  try{const blob=await jpeg(video,PREVIEW.width,PREVIEW.quality,PREVIEW.width);if(stopped||socket!==connection||!ready||connection.readyState!==WebSocket.OPEN)return;if(connection.bufferedAmount<=PREVIEW.maxBufferedBytes){socket.send(blob);pending.push(performance.now());}}
+  catch(e){if(!stopped)onError?.(e);}finally{encoding=false;if(socket===connection&&ready)later();}
  }
  function connect(){
-  if(stopped)return;ready=false;awaiting=false;socket=new WebSocket(socketUrl('/ws/camera/preview'));
+  if(stopped)return;ready=false;pending=[];socket=new WebSocket(socketUrl('/ws/camera/preview'));
   socket.onopen=()=>socket.send(JSON.stringify({device_token:device.device_token}));
   socket.onmessage=e=>{const message=JSON.parse(e.data);if(message.type==='ready'){ready=true;send();}else if(message.type==='ack'){
-   const now=performance.now();awaiting=false;frames.push(now);frames=frames.filter(t=>now-t<2000);rtts.push(now-sent);if(rtts.length>30)rtts.shift();
-   onStats?.({fps:frames.length>1?(frames.length-1)*1000/(frames.at(-1)-frames[0]):0,network_ms:rtts.reduce((a,b)=>a+b,0)/rtts.length});later();
+   const now=performance.now(),sent=pending.shift();if(sent===undefined)return;frames.push(now);frames=frames.filter(t=>now-t<2000);rtts.push(now-sent);if(rtts.length>30)rtts.shift();
+   onStats?.({fps:frames.length>1?(frames.length-1)*1000/(frames.at(-1)-frames[0]):0,network_ms:rtts.reduce((a,b)=>a+b,0)/rtts.length,in_flight:pending.length});
   }};
-  socket.onclose=e=>{ready=false;awaiting=false;clearTimeout(timer);if(stopped)return;if(e.code===1008){const error=new Error('Доступ камеры отозван');error.status=401;onError?.(error);return;}if(e.code===1007){const error=new Error('Некорректный кадр предпросмотра. Обновите страницу камеры.');error.status=422;onError?.(error);return;}reconnect=setTimeout(connect,1000);};
+  socket.onclose=e=>{ready=false;pending=[];frames=[];clearTimeout(timer);if(stopped)return;if(e.code===1008){const error=new Error('Доступ камеры отозван');error.status=401;onError?.(error);return;}if(e.code===1007){const error=new Error('Некорректный кадр предпросмотра. Обновите страницу камеры.');error.status=422;onError?.(error);return;}reconnect=setTimeout(connect,1000);};
   socket.onerror=()=>{};
  }
- watchdog=setInterval(()=>{if(awaiting&&performance.now()-sent>3000)socket?.close();},1000);
+ watchdog=setInterval(()=>{if(pending.length&&performance.now()-pending[0]>3000)socket?.close();},1000);
  connect();return()=>{stopped=true;clearTimeout(timer);clearTimeout(reconnect);clearInterval(watchdog);socket?.close();};
 }
 
