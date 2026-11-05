@@ -1,5 +1,9 @@
 # QatysAI: ноутбук + Vercel
 
+Рабочий сайт: https://qatysai.vercel.app
+Исходники: https://github.com/xreder08/qatysai (закрытый репозиторий владельца).
+Проект Vercel связан с веткой `main`: последующие push запускают сборку автоматически.
+
 Текущая архитектура: браузер → сайт Vercel → небольшой Node.js HTTP/WSS-прокси
 → Cloudflare Tunnel → HTTPS FastAPI на ноутбуке. AdaFace/SCRFD, SQLite,
 эмбеддинги, расписание и очередь уведомлений остаются на ноутбуке.

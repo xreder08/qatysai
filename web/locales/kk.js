@@ -1,5 +1,6 @@
 // Interface copy only. Names, logins, group names and form values are never dictionary keys.
 export default {
+  'Телефон по ссылке':'Телефонды сілтемемен қосу',
   'Не замечен за всю пару':'Сабақ бойы байқалмады',
   'QatysAI — посещаемость':'QatysAI — қатысу есебі',
   'Язык интерфейса':'Интерфейс тілі',
