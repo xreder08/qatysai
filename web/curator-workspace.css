@@ -1,0 +1,173 @@
+/* Curator: group-first workspace, matching the approved QatysAI entry palette. */
+body[data-role=teacher]{--surface:#eef2ed;--card:#fff;--ink:#243c30;--muted:#677c6e;--line:#dce5db;--accent:#27715d;min-height:100svh;background:var(--surface);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[data-theme=dark] body[data-role=teacher]{--surface:#101a17;--card:#19261f;--ink:#eaf1e6;--muted:#a2b2a5;--line:#31473a;--accent:#b4d6a0}
+body[data-role=teacher] .app-header{background:var(--card)!important;border-color:var(--line);min-height:76px;padding:14px 28px;box-shadow:none}
+body[data-role=teacher] .brand-mark{background:#27715d;border-radius:11px}
+body[data-role=teacher] .brand strong{font-size:23px;font-weight:600}
+body[data-role=teacher] .app-header>button{font-size:12px;min-height:42px;border-color:var(--line);background:transparent;border-radius:9px;padding:9px 12px}
+body[data-role=teacher] .app-header .language-control{--language-bg:var(--card);--language-text:var(--ink);--language-border:var(--line);--language-hover:var(--surface);--language-active:var(--surface);--language-border-hover:var(--accent)}
+body[data-role=teacher] button.primary{background:#27715d;color:#fff;border-color:#27715d}
+body[data-role=teacher] button.primary:hover{background:#205e4d;border-color:#205e4d}
+body[data-role=teacher]>main{max-width:1680px;padding:28px}
+body[data-role=teacher] #recipient-workspace{max-width:none;width:100%;margin:0 auto 28px}
+.curator-shell{display:grid;grid-template-columns:224px minmax(0,1fr);gap:32px;align-items:start}
+.curator-sidebar{position:sticky;top:104px;min-width:0;padding:22px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.curator-sidebar-heading{display:flex;align-items:center;gap:11px;padding:0 6px 24px}
+.curator-sidebar-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#27715d15;color:var(--accent);font-size:24px}
+.curator-sidebar-heading strong{display:block;font-size:13px;font-weight:600;line-height:1.4}
+.curator-sidebar-heading small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+body[data-role=teacher] #curator-group-slot{padding:0 6px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+body[data-role=teacher] #curator-group-slot label{display:flex;flex-direction:column;gap:9px;margin:0;font-size:11px;color:var(--muted)}
+body[data-role=teacher] #curator-group-slot select{width:100%;min-width:0;min-height:44px;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--ink)}
+.curator-nav{display:flex;flex-direction:column;gap:7px}
+body[data-role=teacher] .curator-nav button{display:flex;align-items:center;gap:11px;min-width:0;width:100%;padding:13px 12px;min-height:46px;border:0;background:transparent;color:var(--muted);border-radius:9px;font-size:13px;font-weight:500;text-align:left}
+body[data-role=teacher] .curator-nav button>span{width:auto;font-size:13px;line-height:1.4}
+body[data-role=teacher] .curator-nav button:hover{background:var(--surface);color:var(--ink)}
+body[data-role=teacher] .curator-nav button[aria-current=page]{background:#27715d14;color:#27715d;font-weight:600}
+[data-theme=dark] body[data-role=teacher] .curator-nav button[aria-current=page]{background:#b4d6a012;color:#c2dfaf}
+.curator-nav-icon{display:grid;place-items:center;flex:0 0 19px;width:19px!important;height:19px}
+.curator-nav-icon svg{display:block;width:19px;height:19px}
+body[data-role=teacher] #curator-nav-count{margin-left:auto;border-radius:6px;background:#27715d18;min-width:22px;text-align:center;font-size:10px;line-height:22px}
+.curator-sidebar-foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin:24px 6px 0;padding-top:18px;font-size:10px;line-height:1.6;color:var(--muted)}
+.curator-sidebar-dot{width:6px;height:6px;border-radius:50%;background:#499d79;flex:0 0 6px}
+.curator-main{min-width:0}
+body[data-role=teacher] .curator-heading{align-items:center;gap:18px;margin:0 0 26px;min-height:66px}
+body[data-role=teacher] .curator-heading .eyebrow{display:none}
+body[data-role=teacher] .curator-heading h1{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-1.1px;margin:0 0 9px}
+body[data-role=teacher] .curator-heading p{font-size:13px;margin:0;color:var(--muted)}
+body[data-role=teacher] .curator-report-button{background:var(--card);border-color:var(--line);font-size:12px;min-height:42px;border-radius:9px;padding:9px 13px}
+.curator-view{min-width:0}
+.curator-view[hidden]{display:none!important}
+body[data-role=teacher] .card{border:1px solid var(--line);border-radius:14px;background:var(--card)!important;box-shadow:none}
+body[data-role=teacher] #recipient-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px}
+body[data-role=teacher] .curator-metric{padding:20px!important;background:var(--card);border:1px solid var(--line)!important;border-radius:12px;min-width:0}
+body[data-role=teacher] .curator-metric strong{font-size:32px;font-weight:600;letter-spacing:-1px;line-height:1.15;color:var(--ink)}
+body[data-role=teacher] .curator-metric span{font-size:11px;line-height:1.4;margin-top:10px;color:var(--muted)}
+body[data-role=teacher] .curator-metric[data-kind=present] strong{color:#308b68}
+[data-theme=dark] body[data-role=teacher] .curator-metric[data-kind=present] strong{color:#b4d6a0}
+body[data-role=teacher] .curator-metric[data-kind=late] strong{color:#b17a32}
+body[data-role=teacher] .curator-presence{padding:24px}
+body[data-role=teacher] .curator-controls{grid-template-columns:minmax(150px,.65fr) minmax(0,1.35fr);gap:16px;padding-bottom:22px;margin-bottom:23px}
+body[data-role=teacher] .curator-controls label{font-size:11px;font-weight:500;min-width:0}
+body[data-role=teacher] .curator-controls input,body[data-role=teacher] .curator-controls select{background:var(--surface);border-color:var(--line);font-size:13px;border-radius:9px;min-height:44px}
+body[data-role=teacher] .curator-controls .curator-lesson{grid-column:auto}
+body[data-role=teacher] .curator-roster-heading h2{font-size:18px;letter-spacing:-.3px;font-weight:600}
+body[data-role=teacher] .curator-roster-heading p{font-size:12px;line-height:1.6;margin-top:7px;max-width:75ch}
+body[data-role=teacher] .curator-roster-filters{margin:20px 0;gap:12px}
+body[data-role=teacher] .curator-roster-filters input,body[data-role=teacher] .curator-roster-filters select{font-size:13px;background:var(--surface);border-color:var(--line);border-radius:9px}
+body[data-role=teacher] .curator-roster-table{border:1px solid var(--line);border-radius:10px}
+body[data-role=teacher] .curator-roster-table table{min-width:680px;table-layout:fixed}
+body[data-role=teacher] .curator-roster-table th{background:var(--surface)!important;padding:13px 12px;font-size:10px;letter-spacing:.1px;text-transform:none;font-weight:600;color:var(--muted)}
+body[data-role=teacher] .curator-roster-table td{padding:18px 12px;font-size:12px;border-color:var(--line)}
+body[data-role=teacher] .curator-roster-table th:first-child{width:24%}
+body[data-role=teacher] .curator-roster-table th:nth-child(2){width:17%}
+body[data-role=teacher] .curator-roster-table th:nth-child(4){width:18%}
+body[data-role=teacher] .curator-roster-table th:nth-child(6){width:20%}
+body[data-role=teacher] .student-avatar{background:var(--surface);border:1px solid var(--line);color:var(--accent);width:32px;height:32px;font-size:10px;border-radius:9px}
+body[data-role=teacher] .student-name strong{font-size:12px;font-weight:600}
+body[data-role=teacher] .presence-pill{font-weight:500;font-size:10px;border-radius:6px;padding:5px 7px}
+body[data-role=teacher] .curator-camera-line{margin:20px 0 0}
+body[data-role=teacher] .curator-camera-line p{font-size:11px;line-height:1.7}
+body[data-role=teacher] .curator-footnote{font-size:10px;line-height:1.7;max-width:85ch}
+body[data-role=teacher] #attendance-roster button{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:8px;min-height:36px;padding:7px 9px;font-size:11px}
+body[data-role=teacher] #curator-notices-page{padding:24px;max-width:940px}
+body[data-role=teacher] #curator-notices-page .notice-panel-inner{display:flex;height:auto;min-height:0;padding:0}
+body[data-role=teacher] #curator-notices-page #recipient-notifications{max-height:none;overflow:visible;flex:none;margin:12px 0 0}
+body[data-role=teacher] #curator-notices-page .notice-list-header{margin-bottom:14px}
+body[data-role=teacher] #curator-notices-page .notice-list-header h2{font-size:18px;font-weight:600;line-height:1.4}
+body[data-role=teacher] #curator-notices-page .notice-filters button{border-color:var(--line);background:var(--surface);color:var(--muted);border-radius:8px;min-height:38px}
+body[data-role=teacher] #curator-notices-page .notice-filters button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+body[data-role=teacher] #curator-notices-page .curator-notice{padding:22px 0!important;gap:15px}
+body[data-role=teacher] #curator-notices-page .notice-symbol{border-radius:11px;background:#27715d15;color:var(--accent);width:36px;height:36px;flex-basis:36px}
+body[data-role=teacher] #curator-notices-page .notice-content p{font-size:13px!important;max-width:75ch;margin:10px 0!important}
+body[data-role=teacher] #curator-notices-page .notice-row-heading strong{font-size:14px!important;font-weight:600}
+body[data-role=teacher] #curator-notices-page .notice-meta{font-size:11px!important}
+body[data-role=teacher] #curator-notices-page .notice-drawer-tools{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+body[data-role=teacher] #curator-notices-page .notice-clear{margin:0;min-height:42px;width:auto;background:var(--surface);font-size:12px;border-color:var(--line)}
+body[data-role=teacher] #curator-notices-page .notification-settings{margin:0;padding:10px 0;border:0}
+body[data-role=teacher] #curator-notices-page .push-controls{padding:12px;background:var(--surface);min-width:0}
+body[data-role=teacher] #curator-notices-page .push-controls p{min-width:0;flex-basis:100%}
+.curator-section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.curator-section-heading h2{font-size:18px;margin:0 0 6px;font-weight:600}
+.curator-section-heading p{font-size:12px;margin:0;color:var(--muted)}
+.curator-section-heading button{min-height:40px;padding:8px 12px;font-size:12px;background:var(--surface);border-color:var(--line)}
+.curator-schedule-card{max-width:940px}
+.curator-schedule-day{display:grid;grid-template-columns:150px minmax(0,1fr);padding:20px 0;border-top:1px solid var(--line);gap:12px}
+.curator-schedule-day h3{grid-column:1;font-size:12px;margin:3px 0 0;color:var(--muted);font-weight:500}
+.curator-schedule-entries{min-width:0;display:flex;flex-direction:column;gap:12px}
+.curator-schedule-row{grid-column:2;display:flex;gap:24px;align-items:start;padding:3px 0 14px;min-width:0}
+.curator-schedule-row:last-child{padding-bottom:0}
+.curator-schedule-row time{flex:0 0 112px;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums;color:var(--ink)}
+.curator-schedule-row>div{min-width:0}
+.curator-schedule-row strong{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.curator-schedule-row small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.curator-view-empty{padding:40px 0;max-width:420px}
+.curator-view-empty h3{font-size:18px;font-weight:500;margin:0 0 10px}
+.curator-view-empty p{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+body[data-role=teacher] #report-workspace{margin:0 0 20px;max-width:none;padding:24px}
+body[data-role=teacher] #report-workspace h2{font-size:18px;font-weight:600;margin:0 0 10px}
+body[data-role=teacher] #report-workspace>p{font-size:12px;line-height:1.7}
+body[data-role=teacher] #report-form .filters{background:var(--surface)!important;border:1px solid var(--line);border-radius:9px;padding:16px;gap:12px}
+body[data-role=teacher] #report-workspace button.primary{background:#27715d;color:#fff;border-color:#27715d}
+body[data-role=teacher] .curator-period-card{padding:22px;margin:0}
+body[data-role=teacher] .curator-period-card>summary{font-size:13px;font-weight:500}
+.curator-mobile-nav{display:none}
+@media(max-width:1200px){.curator-shell{grid-template-columns:204px minmax(0,1fr);gap:22px}body[data-role=teacher]>main{padding:24px 20px}.curator-schedule-day{grid-template-columns:120px minmax(0,1fr)}body[data-role=teacher] .curator-metric{padding:17px!important}body[data-role=teacher] .curator-metric strong{font-size:28px}}
+@media(max-width:900px){
+ body[data-role=teacher]>main{padding:22px 16px calc(96px + env(safe-area-inset-bottom))}
+ .curator-shell{display:block}.curator-sidebar{position:static;display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:24px;border-radius:12px}
+ .curator-sidebar-heading{padding:0;flex:1}.curator-sidebar-heading strong{font-size:12px}.curator-sidebar-heading small{display:none}
+ body[data-role=teacher] #curator-group-slot{padding:0;border:0;margin:0;width:180px}.curator-sidebar-foot,.curator-nav{display:none}
+ body[data-role=teacher] #curator-group-slot label{font-size:10px;gap:5px}
+ body[data-role=teacher] .curator-heading{margin-bottom:22px;min-height:0;align-items:center}
+ body[data-role=teacher] .curator-heading h1{font-size:27px}
+ body[data-role=teacher] .curator-heading p{font-size:12px}
+ body[data-role=teacher] #recipient-stats{gap:10px}
+ .curator-mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;inset:auto 0 0;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:7px 8px max(7px,env(safe-area-inset-bottom));z-index:45}
+ body[data-role=teacher] .curator-mobile-nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;min-height:52px;padding:6px 2px;border:0;border-radius:8px;background:transparent;color:var(--muted);position:relative}
+ body[data-role=teacher] .curator-mobile-nav button>span{width:auto;max-width:100%;font-size:9px;line-height:1.3;text-align:center;font-weight:500;white-space:nowrap}
+ body[data-role=teacher] .curator-mobile-nav button[aria-current=page]{background:#27715d15;color:var(--accent)}
+ body[data-role=teacher] #curator-mobile-count{position:absolute;top:4px;left:calc(50% + 7px);font-size:8px;min-width:15px;line-height:15px;background:#27715d;color:#fff;border-radius:6px}
+}
+@media(max-width:650px){
+ body[data-role=teacher] .app-header{padding:12px 16px;gap:8px}
+ body[data-role=teacher] .app-header .brand strong{font-size:21px}
+ body[data-role=teacher] .app-header .brand-mark{width:32px;height:32px;font-size:20px}
+ body[data-role=teacher] .curator-sidebar-heading{display:none}
+ body[data-role=teacher] #curator-group-slot{width:100%}
+ body[data-role=teacher] #curator-group-slot label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px;font-size:12px}
+ body[data-role=teacher] #curator-group-slot select{font-size:16px}
+ .curator-sidebar{padding:12px 14px;margin-bottom:22px}
+ body[data-role=teacher] .curator-heading{align-items:start;gap:12px;flex-wrap:wrap}
+ body[data-role=teacher] .curator-report-button{font-size:11px;min-height:38px;padding:8px 10px}
+ body[data-role=teacher] #recipient-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+ body[data-role=teacher] .curator-metric{padding:16px!important;border-radius:10px}
+ body[data-role=teacher] .curator-metric strong{font-size:27px}
+ body[data-role=teacher] .curator-metric span{margin-top:7px;font-size:10px}
+ body[data-role=teacher] .curator-presence{padding:16px}
+ body[data-role=teacher] .curator-controls{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:20px;padding-bottom:18px}
+ body[data-role=teacher] .curator-controls :is(input,select),body[data-role=teacher] .curator-roster-filters :is(input,select){font-size:16px}
+ body[data-role=teacher] .curator-roster-filters{gap:10px;margin:18px 0}
+ body[data-role=teacher] .curator-roster-table{border:0;overflow:visible;border-radius:0}
+ body[data-role=teacher] .curator-roster-table table{min-width:0}
+ body[data-role=teacher] #attendance-roster tr{padding:16px!important;border-radius:10px;margin:10px 0;background:var(--surface)!important}
+ body[data-role=teacher] #attendance-roster tr:first-child{margin-top:0}
+ body[data-role=teacher] #attendance-roster td{padding:0!important}
+ body[data-role=teacher] #attendance-roster td:nth-child(6){padding-top:12px!important}
+ body[data-role=teacher] .student-name strong{font-size:13px}
+ body[data-role=teacher] #curator-notices-page{padding:18px 16px}
+ body[data-role=teacher] #curator-notices-page .notice-list-header{align-items:center;gap:10px}
+ body[data-role=teacher] #curator-notices-page .notice-list-header h2{font-size:17px}
+ body[data-role=teacher] #notice-panel-close{font-size:11px;min-height:36px;padding:7px 9px}
+ body[data-role=teacher] #curator-notices-page .notice-drawer-tools{grid-template-columns:minmax(0,1fr);gap:10px}
+ body[data-role=teacher] #curator-notices-page .notice-clear{width:100%}
+ .curator-schedule-card{padding:18px 16px!important}
+ .curator-schedule-day{display:block;padding:18px 0}
+ .curator-schedule-day h3{margin:0 0 18px;font-size:12px}
+ .curator-schedule-row{gap:16px;padding-bottom:18px}
+ .curator-schedule-row time{flex-basis:104px;font-size:12px}
+ .curator-schedule-row strong{font-size:12px}
+ body[data-role=teacher] #report-workspace{padding:18px 16px}
+ body[data-role=teacher] #report-form .filters{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){body[data-role=teacher] *{scroll-behavior:auto!important}}

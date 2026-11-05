@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-vercel.mjs",
+  "outputDirectory": "vercel-static",
+  "functions": {"api/gateway.mjs": {"maxDuration": 300}},
+  "rewrites": [
+    {"source":"/api/:path*","destination":"/api/gateway?__route=/api/:path*"},
+    {"source":"/health","destination":"/api/gateway?__route=/health"},
+    {"source":"/ws/:path*","destination":"/api/gateway?__route=/ws/:path*"},
+    {"source":"/phone/:code","destination":"/phone.html"},
+    {"source":"/camera","destination":"/index.html"}
+  ],
+  "headers": [{"source":"/(.*)","headers":[
+    {"key":"Cache-Control","value":"no-store"},
+    {"key":"X-Content-Type-Options","value":"nosniff"},
+    {"key":"Referrer-Policy","value":"no-referrer"},
+    {"key":"Permissions-Policy","value":"camera=(self), microphone=()"},
+    {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+  ]}]
+}

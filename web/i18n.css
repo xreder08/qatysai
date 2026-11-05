@@ -1,0 +1,89 @@
+/* Theme colors belong to the control, so role-specific form rules cannot turn it white. */
+.language-control,body[data-role] .language-control{
+  --language-bg:#f7f9fc;
+  --language-hover:#edf3f7;
+  --language-active:#e5eef3;
+  --language-text:#24364b;
+  --language-border:#d6e0e9;
+  --language-border-hover:#a9becb;
+  --language-focus:#087f82;
+  --language-scheme:light;
+  display:inline-flex;
+  position:relative;
+  align-items:center;
+  flex:0 0 auto;
+  min-width:0;
+  margin:0;
+  color:var(--language-text);
+}
+:root[data-theme="dark"] .language-control,.phone .language-control{
+  --language-bg:#1b293b;
+  --language-hover:#25374c;
+  --language-active:#2b4056;
+  --language-text:#e6eef8;
+  --language-border:#34475e;
+  --language-border-hover:#58758f;
+  --language-focus:#60d4d0;
+  --language-scheme:dark;
+}
+.app-header .language-control,body[data-role] .app-header .language-control{margin-left:auto}
+body[data-role="admin"] #theme-toggle,.app-header #theme-toggle{margin-left:0}
+.language-control select,body[data-role] .language-control select{
+  -webkit-appearance:none;
+  appearance:none;
+  display:block;
+  box-sizing:border-box;
+  width:138px;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding:10px 31px 10px 39px;
+  border:1px solid var(--language-border);
+  border-radius:10px;
+  background:var(--language-bg);
+  color:var(--language-text);
+  color-scheme:var(--language-scheme);
+  font:600 12px/1.25 "Segoe UI",system-ui,sans-serif;
+  letter-spacing:0;
+  cursor:pointer;
+  box-shadow:none;
+  transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease,transform 100ms ease;
+}
+.language-control select:hover,body[data-role] .language-control select:hover{
+  background:var(--language-hover);
+  border-color:var(--language-border-hover);
+}
+.language-control select:active,body[data-role] .language-control select:active{
+  background:var(--language-active);
+  transform:translateY(1px);
+}
+.language-control select:focus-visible,body[data-role] .language-control select:focus-visible{
+  outline:2px solid var(--language-focus);
+  outline-offset:3px;
+  border-color:var(--language-focus);
+}
+.language-control select option{
+  background:var(--language-bg);
+  color:var(--language-text);
+  font:inherit;
+}
+.language-control .language-globe,.language-control .language-chevron{
+  position:absolute;
+  display:block;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--language-text);
+  pointer-events:none;
+  flex:none;
+}
+.language-control .language-globe{left:12px;width:18px;height:18px;opacity:.85}
+.language-control .language-chevron{right:12px;width:12px;height:12px;opacity:.7}
+.phone-toolbar{flex-wrap:wrap;align-items:center}
+@media(max-width:600px){
+  .language-control select,body[data-role] .language-control select{width:132px;font-size:12px}
+  .app-header{flex-wrap:wrap;height:auto;min-height:72px}
+  .language-control{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .language-control select,body[data-role] .language-control select{transition:none}
+}

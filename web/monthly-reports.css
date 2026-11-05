@@ -1,0 +1,34 @@
+#report-workspace .report-mode-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+#report-workspace .report-mode-tabs button{min-height:44px;font-size:12px;margin:0}
+#report-workspace .report-mode-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+#report-group-global{max-width:340px;margin:18px 0 0}
+#report-group-global label{display:flex;flex-direction:column;gap:8px;margin:0;font-size:12px}
+#report-group-global select{width:100%;margin:0;min-height:44px}
+body[data-role=teacher] #report-group-global{display:none}
+#report-workspace [data-report-panel][hidden]{display:none!important}
+#monthly-form{display:flex;flex-direction:column;gap:16px;margin:0}
+#monthly-form label{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;font-size:12px}
+#monthly-form :is(input,select){margin:0;min-width:0;width:100%;min-height:44px}
+.monthly-controls{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) auto auto;gap:12px;align-items:end}
+#monthly-form button{margin:0;min-height:44px;font-size:12px}
+.monthly-meta{font-size:12px;color:var(--muted)}
+.monthly-meta summary{cursor:pointer}
+.monthly-meta .form-grid{margin-top:16px}
+.monthly-meta .form-grid>label:last-child{max-width:180px}
+#monthly-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+#monthly-totals:empty{display:none}
+#monthly-totals>div{padding:14px;border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:0}
+#monthly-totals span{font-size:11px;line-height:1.5;color:var(--muted);display:block}
+#monthly-totals strong{font-size:23px;line-height:1.2;display:block;margin-top:8px;font-weight:600;font-variant-numeric:tabular-nums}
+.monthly-table{margin-top:18px;max-width:100%;overflow:auto;max-height:560px}
+.monthly-table table{width:max-content!important;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+.monthly-table td,.monthly-table th{min-width:42px;padding:12px 8px!important;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+.monthly-table th{position:sticky;top:0;z-index:2;max-width:125px;white-space:normal;line-height:1.4}
+.monthly-table th:first-child,.monthly-table td:first-child{position:sticky;left:0;min-width:42px;width:42px;background:var(--card)!important;z-index:1}
+.monthly-table th:nth-child(2),.monthly-table td:nth-child(2){position:sticky;left:42px;min-width:210px;max-width:240px;white-space:normal;text-align:left;background:var(--card)!important;z-index:1;border-right:1px solid var(--line)}
+.monthly-table th:first-child,.monthly-table th:nth-child(2){z-index:3;background:var(--surface)!important}
+.monthly-table .monthly-unknown{background:#d99a2520!important;color:#af7b23}
+#monthly-status{font-size:12px;line-height:1.6;margin:14px 0 0}
+.monthly-legend{font-size:11px;line-height:1.7;color:var(--muted);margin:18px 0 0;max-width:95ch}
+@media(max-width:1100px){.monthly-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#report-group-global{max-width:none}.monthly-controls{gap:12px}#monthly-form :is(input,select){font-size:16px}#monthly-form button{grid-column:1/-1}#monthly-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.monthly-table th:nth-child(2),.monthly-table td:nth-child(2){min-width:150px;max-width:150px}.monthly-meta .form-grid>label:last-child{max-width:none}}

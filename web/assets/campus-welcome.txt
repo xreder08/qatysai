@@ -1,0 +1,7 @@
+QatysAI welcome image provenance
+Tool: built-in image_gen (imagegen skill); 2026-11-04.
+Output: campus-welcome.webp, optimized from generated PNG (1536x1024).
+No real registered students or camera frames were used.
+
+Prompt:
+Create a polished photorealistic editorial hero photograph for the QatysAI college attendance web app login screen. Wide landscape 3:2 composition, warm modern university hallway with large windows, soft morning sunlight, subtle architectural arches, pale stone and pale sage accents. A small group of THREE visibly adult university students aged 20-24, Central Asian and diverse, carrying notebooks and a backpack, candid walking and talking, welcoming calm authentic atmosphere, natural faces, premium architectural lifestyle photography, excellent detail, muted teal and warm cream palette. Students placed at the right half/lower center of the composition with breathing space for overlaid user interface; no text, no letters, no logos, no facial recognition boxes, no watermarks, no screens. This is an illustrative marketing image, not actual registered people.

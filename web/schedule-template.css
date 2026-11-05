@@ -1,0 +1,35 @@
+body[data-role=admin] .schedule-quick{margin:0 0 24px!important}
+body[data-role=admin] .schedule-quick h2{margin:0 0 8px}
+body[data-role=admin] .schedule-quick>p{margin:0 0 22px;font-size:12px}
+body[data-role=admin] #shift-form{margin:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:28px;align-items:start}
+body[data-role=admin] .shift-fields{display:flex;flex-direction:column;gap:20px;min-width:0}
+body[data-role=admin] .shift-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-role=admin] .shift-presets button{margin:0;text-align:left;padding:14px 12px;white-space:normal;min-width:0;min-height:70px}
+body[data-role=admin] .shift-presets strong{font-size:12px;display:block;line-height:1.4}
+body[data-role=admin] .shift-presets small{display:block;font-size:11px;margin-top:5px;color:var(--muted);font-weight:400}
+body[data-role=admin] .shift-presets button[aria-pressed=true],body[data-role=admin] .shift-days button[aria-pressed=true]{background:var(--admin-accent-soft);border-color:var(--admin-accent);color:var(--admin-accent)}
+body[data-role=admin] #shift-form label{margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px;min-width:0}
+body[data-role=admin] #shift-form :is(input,select){width:100%;margin:0;min-width:0}
+body[data-role=admin] .shift-days{margin:0;padding:0;border:0;min-width:0}
+body[data-role=admin] .shift-days legend{font-size:12px;margin-bottom:10px;padding:0}
+body[data-role=admin] .shift-day-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:356px}
+body[data-role=admin] .shift-days button{margin:0;min-width:0;width:100%;min-height:44px;padding:8px 4px;font-size:11px}
+body[data-role=admin] #shift-today{margin:10px 0 0;min-height:36px;font-size:11px;padding:5px 10px;width:auto}
+body[data-role=admin] .shift-details{font-size:12px;min-width:0}
+body[data-role=admin] .shift-details summary{cursor:pointer;color:var(--muted)}
+body[data-role=admin] .shift-details .form-grid{margin-top:16px}
+body[data-role=admin] .shift-preview{min-width:0;border:1px solid var(--line);border-radius:8px;padding:20px;background:var(--admin-panel-soft)}
+body[data-role=admin] .shift-preview h3{font-size:13px;margin:0 0 16px}
+body[data-role=admin] #shift-preview{list-style:none;padding:0;margin:0}
+body[data-role=admin] .shift-preview-lesson{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:12px}
+body[data-role=admin] .shift-preview-lesson:first-child{padding-top:0}
+body[data-role=admin] .shift-preview-lesson time{white-space:nowrap;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+body[data-role=admin] .shift-preview-break{padding:9px 0;font-size:10px;color:var(--muted)}
+body[data-role=admin] .shift-preview #shift-save{width:100%;margin:20px 0 0;min-height:44px}
+body[data-role=admin] #shift-missing{font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+body[data-role=admin] #shift-status{font-size:12px;line-height:1.6;margin:12px 0 0}
+body[data-role=admin] #shift-status[data-tone=success]{color:var(--accent)}
+body[data-role=admin] #shift-status[data-tone=error]{color:var(--admin-danger)}
+body[data-role=admin] .shift-footnote{font-size:10px;margin:16px 0 0;line-height:1.6;color:var(--muted)}
+@media(max-width:1180px){body[data-role=admin] #shift-form{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){body[data-role=admin] .shift-presets{gap:6px}body[data-role=admin] .shift-presets button{padding:10px 8px}body[data-role=admin] .shift-presets strong{font-size:11px}body[data-role=admin] .shift-presets small{font-size:10px}body[data-role=admin] .shift-preview{padding:16px}body[data-role=admin] .schedule-quick{margin-bottom:16px!important}}

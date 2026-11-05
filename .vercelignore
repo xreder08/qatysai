@@ -1,0 +1,16 @@
+.venv
+.env*
+!.env.example
+data
+certs
+app
+tests
+reports
+output
+node_modules
+__pycache__
+.pytest_cache
+*.log
+requirements*.txt
+MODEL_LICENSE.md
+OVERVIEW.md

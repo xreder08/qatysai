@@ -1,0 +1,1 @@
+{"name":"qatysai","private":true,"scripts":{"build":"node scripts/build-vercel.mjs","test:browser":"node tests/browser.cjs"},"dependencies":{"ws":"8.22.1"},"devDependencies":{"@playwright/test":"1.56.1"}}

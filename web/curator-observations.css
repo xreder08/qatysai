@@ -1,0 +1,7 @@
+/* Additional camera observations are facts, separate from classroom attendance. */
+.attendance-configuration-warning { display: block; margin-top: 6px; color: #bd893b; }
+#attendance-roster .observation-elsewhere { display: block; width: fit-content; max-width: 100%; margin-top: 6px; color: #bd893b; background: #bd893b15; }
+#attendance-roster .attendance-observation { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#attendance-roster .attendance-observation time { color: var(--ink); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#attendance-roster .attendance-observation small { color: var(--muted); font-size: 10px; line-height: 1.4; margin: 0; }
+#attendance-roster .attendance-last-seen > small { margin-top: 6px; font-size: 10px; line-height: 1.4; color: var(--muted); }

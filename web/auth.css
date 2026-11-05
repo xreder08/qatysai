@@ -1,0 +1,18 @@
+/* Login and self-registration share a compact card; no private data is public. */
+.login-card #login-view, .login-card #signup-view { min-width: 0; }
+.login-card #signup-view > h2 { margin: 8px 0 20px; }
+.login-card #signup-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.login-card #signup-form > label { margin: 0; font-size: 13px; }
+.login-card #signup-form input, .login-card #signup-form select { width: 100%; min-width: 0; min-height: 44px; margin: 6px 0 0; }
+.login-card #signup-form button.primary { width: 100%; margin-top: 4px; min-height: 46px; }
+.login-card .auth-field-hint { margin: -5px 0 0; color: var(--muted); font-size: 11px; }
+.login-card .auth-assignment-note { margin: 2px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.login-card .auth-switch { display: block; width: 100%; min-height: 44px; margin: 14px 0 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 600; }
+.login-card .auth-switch:hover { border-color: #168a83; background: #168a830d; }
+.login-card #signup-status { margin: 0; padding: 10px 12px; border: 1px solid #b4434340; border-radius: 8px; background: #b443430b; color: #c54d4d; font-size: 12px; line-height: 1.5; }
+.login-card input[aria-invalid="true"] { border-color: #b44343; }
+.account-assignment-empty { display: inline-block; margin: 8px 0 0; padding: 4px 7px; border: 1px solid var(--admin-border, var(--line)); border-radius: 4px; font-size: 10px; color: var(--admin-secondary, var(--muted)); }
+@media (max-width: 700px) {
+  .login-card #signup-view > h2 { font-size: 22px; }
+  .login-card #signup-form { gap: 12px; }
+}

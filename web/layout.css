@@ -1,0 +1,129 @@
+/* Shared geometry corrections. Public welcome screen remains independent. */
+body[data-role]{min-height:100svh}
+body[data-role] main,body[data-role] .workspace-content,body[data-role] .card,body[data-role] form,body[data-role] label{min-width:0}
+body[data-role] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;box-sizing:border-box}
+body[data-role] :is(input[type=date],input[type=time]){min-width:0;width:100%}
+body[data-role] textarea{font:inherit;line-height:1.5;resize:vertical;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+body[data-role] .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+body[data-role] .form-grid>label{margin:0!important}
+body[data-role=admin] :is(#account-form,#group-form,#schedule-form,#exception-form,#registration-form){display:flex;flex-direction:column;gap:18px;margin-top:20px}
+body[data-role=admin] :is(#account-form,#group-form,#schedule-form,#exception-form,#registration-form)>label{margin:0}
+body[data-role=admin] :is(#account-form,#group-form,#schedule-form,#exception-form,#registration-form)>p{margin:0;font-size:12px;line-height:1.6}
+body[data-role=admin] :is(#account-form,#group-form,#schedule-form,#exception-form,#registration-form)>button{margin:0;min-height:44px}
+body[data-role=admin] #account-form .group-picker{margin:0}
+body[data-role=admin] #account-form input,body[data-role=admin] #account-form select{margin-bottom:0}
+body[data-role=admin] .page-heading{min-height:0;padding:0 0 20px;margin-bottom:24px}
+body[data-role=admin] .page-heading h1{margin:4px 0 0}
+body[data-role=admin] .page-heading p[hidden]{display:none}
+body[data-role=admin] .section-heading{margin-bottom:20px;min-height:44px}
+body[data-role=admin] .section-heading h2{margin:0;line-height:1.4}
+body[data-role=admin] .section-heading :is(.debug-control,label.inline){margin:0;min-height:44px;display:inline-flex;align-items:center}
+body[data-role=admin] .dashboard-grid{align-items:start}
+body[data-role=admin] .account-row{display:block}
+body[data-role=admin] .account-row>.device-content{width:100%;min-width:0}
+body[data-role=admin] .account-row>.danger{margin:14px 0 0;min-height:44px}
+body[data-role=admin] .account-name-line{gap:10px}
+body[data-role=admin] .account-edit-actions{gap:8px;align-items:stretch}
+body[data-role=admin] .camera-settings-fields label{display:flex;flex-direction:column;gap:8px;min-width:0}
+body[data-role=admin] .camera-settings-fields :is(input,select){margin:0}
+body[data-role=admin] .remote-camera .stage{width:100%;max-width:none;margin-left:0;margin-right:0}
+body[data-role=admin] .remote-camera .stage>svg{pointer-events:none}
+body[data-role=admin] .remote-camera h3{line-height:1.45;margin-bottom:12px}
+body[data-role] .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+body[data-role] .table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body[data-role] #report-form .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+body[data-role] #report-form .filters>label{margin:0;max-width:none;min-width:0;font-size:12px;display:flex;flex-direction:column;gap:8px}
+body[data-role] #report-form :is(select,input){width:100%;margin:0;min-height:44px}
+body[data-role] #report-form .filters>button{margin:0;min-height:44px;grid-column:span 2;width:100%;font-size:12px}
+body[data-role] #report-status{margin:18px 0;font-size:12px}
+body[data-role] .curator-controls label{display:flex;flex-direction:column;gap:8px}
+body[data-role] .curator-controls :is(input,select){margin:0;width:100%;min-width:0;min-height:44px}
+body[data-role] .curator-heading{align-items:center}
+body[data-role] .curator-roster-filters{align-items:stretch}
+body[data-role] .curator-roster-filters input,body[data-role] .curator-roster-filters select{margin:0;width:100%;min-height:44px}
+body[data-role] .notice-row-heading{align-items:flex-start}
+body[data-role] .notice-row-heading strong{min-width:0;overflow-wrap:anywhere}
+body[data-role] .notice-row-actions{flex-wrap:wrap;gap:8px}
+body[data-role] #notice-panel{box-sizing:border-box}
+body[data-role] #notice-panel .notice-list-header{align-items:center}
+body[data-role] #notice-panel .notice-list-header h2{line-height:1.35;min-width:0}
+body[data-role] .notice-filters{flex-wrap:wrap}
+body[data-role] #notice-panel .notice-row-actions button{min-height:36px!important;padding:6px 8px!important}
+body[data-role] .in-app-notice .notice-banner-actions button{min-height:36px}
+body[data-role] dialog:not(#notice-panel){max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box}
+body[data-role] dialog :is(input,select,textarea){min-width:0}
+@media(min-width:901px) and (max-width:1180px){body[data-role=admin] .dashboard-grid{grid-template-columns:minmax(0,1fr)}body[data-role=admin] .camera-settings-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ body[data-role=admin] #admin-mobile-nav{align-items:stretch;min-height:68px}
+ body[data-role=admin] #admin-mobile-nav button{min-width:0;overflow:hidden;gap:5px;font-size:10px;line-height:1.2;min-height:54px}
+ body[data-role=admin] #admin-mobile-nav button>span{display:block;width:auto;max-width:100%;min-width:0;height:auto;font-size:10px;line-height:1.3;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ body[data-role=admin] #admin-mobile-nav button>svg{flex:0 0 20px;width:20px;height:20px;max-width:20px}
+ body[data-role=admin] .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ body[data-role=admin] .person-actions{align-items:stretch}
+ body[data-role=admin] .person-actions>button{white-space:normal;line-height:1.4}
+ body[data-role=admin] .remote-panel .section-heading>.debug-control{width:auto}
+ body[data-role=admin] .camera-row-actions{justify-content:flex-end}
+ body[data-role=admin] .filters{gap:10px}
+ body[data-role=admin] .filters>input,body[data-role=admin] .filters>select{margin:0;min-height:44px}
+}
+@media(max-width:600px){
+ body[data-role=admin] .app-header{display:grid;grid-template-columns:44px minmax(0,1fr) 132px;gap:8px;padding:10px 16px;align-items:center}
+ body[data-role=admin] #admin-menu-toggle{grid-row:1;grid-column:1;order:initial}
+ body[data-role=admin] .app-header .brand{grid-row:1;grid-column:2;gap:8px;min-width:0}
+ body[data-role=admin] .app-header .brand strong{font-size:18px}
+ body[data-role=admin] .app-header .brand-mark{width:28px;height:28px;font-size:18px;flex:0 0 28px}
+ body[data-role=admin] .app-header .language-control{grid-row:1;grid-column:3;margin:0;min-width:0}
+ body[data-role=admin] .app-header .language-control select{width:100%;font-size:11px}
+ body[data-role=admin] #theme-toggle{grid-row:2;grid-column:1/3;justify-self:stretch;margin:0;width:100%;font-size:11px}
+ body[data-role=admin] #logout{grid-row:2;grid-column:3;justify-self:stretch;margin:0;width:100%;font-size:11px}
+ body[data-role=admin] #install-app{grid-row:3;grid-column:1/-1;width:100%;margin:0}
+ body[data-role=admin] .form-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ body[data-role=admin] .section-heading{gap:12px;align-items:center}
+ body[data-role=admin] .section-heading>button{width:100%}
+ body[data-role=admin] .section-heading>div{min-width:0;flex:1 1 auto}
+ body[data-role=admin] .camera-row-header{gap:14px}
+ body[data-role=admin] .camera-row-actions{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;width:100%}
+ body[data-role=admin] .camera-row-actions>button{width:100%}
+ body[data-role] #report-form .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ body[data-role] #report-form .filters>button{grid-column:1/-1}
+ body[data-role] #report-form .filters>label{font-size:11px}
+ body[data-role] #report-form :is(input,select){font-size:12px;padding:9px 8px}
+ body[data-role] .curator-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ body[data-role] .curator-roster-filters{flex-wrap:wrap;gap:10px}
+ body[data-role] .curator-roster-filters .curator-search{flex:1 1 100%}
+ body[data-role] .curator-roster-filters>label{width:100%}
+ body[data-role] .curator-roster-filters select{width:100%}
+ body[data-role] .app-header #notice-badge{position:static;inset:auto;margin:0;min-height:44px;white-space:nowrap}
+ body[data-role=teacher] .app-header,body[data-role=parent] .app-header{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;padding:12px 16px}
+ body[data-role=teacher] .app-header .brand,body[data-role=parent] .app-header .brand{grid-column:1;grid-row:1;min-width:0}
+ body[data-role=teacher] .language-control,body[data-role=parent] .language-control{grid-column:2;grid-row:1;margin:0}
+ body[data-role=teacher] #theme-toggle,body[data-role=parent] #theme-toggle{grid-column:1;grid-row:2;width:100%;margin:0;font-size:11px;min-height:44px}
+ body[data-role=teacher] #logout,body[data-role=parent] #logout{grid-column:2;grid-row:2;width:100%;margin:0;font-size:11px;min-height:44px}
+ body[data-role=teacher] #notice-badge,body[data-role=parent] #notice-badge{grid-column:1/-1;grid-row:3;width:100%;font-size:12px}
+ body[data-role=teacher] #install-app,body[data-role=parent] #install-app{grid-column:1/-1;grid-row:4;width:100%;font-size:12px}
+ body[data-role] #notice-panel{inset:auto 8px max(8px,env(safe-area-inset-bottom));width:calc(100vw - 16px);height:min(82dvh,700px);padding:16px;max-height:calc(100dvh - 16px)}
+ body[data-role] .curator-heading h1{line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){body[data-role] :is(button,input,select,textarea){transition:none}}
+/* Device view: video uses remaining space, controls never cover the stream. */
+body.phone{min-height:100svh}
+.phone main{display:flex;flex-direction:column;width:100%;max-width:1280px;height:100dvh;min-height:0;margin:0 auto;padding:12px;gap:10px}
+.phone .phone-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:0;flex:0 0 auto}
+.phone #phone-name{grid-column:1;grid-row:1;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.phone #phone-status{grid-column:1;grid-row:2;font-size:11px;line-height:1.5}
+.phone .phone-toolbar .language-control{grid-column:2;grid-row:1/3;margin:0;align-self:center}
+.phone .phone-stage{width:100%;height:auto;min-height:120px;flex:1 1 0;margin:0;border-radius:12px;overflow:hidden}
+.phone .phone-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;flex:0 0 auto;margin:0}
+.phone .phone-controls button,.phone #phone-stop{grid-column:auto;width:100%;min-width:0;margin:0;min-height:44px;padding:8px;font-size:12px;line-height:1.3;white-space:normal}
+.phone .phone-controls button{background:#182737;color:#e4eef7;border-color:#34485c}
+.phone .phone-controls button.primary{background:#087f83;color:#fff;border-color:#087f83}
+.phone #phone-message,.phone #phone-timing{flex:0 0 auto;margin:0;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.phone #phone-message:empty,.phone #phone-timing:empty{display:none}
+.phone #phone-boxes{pointer-events:none}
+body[data-role=parent] #parent-notices,body[data-role=teacher] #report-workspace{scroll-margin-top:96px}
+@media(max-width:600px){
+ body:is([data-role=admin],[data-role=teacher],[data-role=parent]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}
+ body:is([data-role=admin],[data-role=teacher],[data-role=parent]) .language-control select{font-size:11px}
+ body[data-role=parent] #parent-notices,body[data-role=teacher] #report-workspace{scroll-margin-top:190px}
+}
+@media(max-width:600px){.phone main{padding:10px;gap:8px}.phone .phone-toolbar .language-control select{width:122px;min-height:40px;font-size:11px}.phone .phone-controls button{font-size:11px;min-height:46px}}

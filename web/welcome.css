@@ -1,0 +1,49 @@
+/* Public entry only: quiet editorial layout, form first on phones. */
+body:has(#login-panel:not([hidden])){background:#ecf0ec;color:#1d302b;min-height:100svh}
+[data-theme=dark] body:has(#login-panel:not([hidden])){background:#101a17;color:#eef3ed}
+body:has(#login-panel:not([hidden])) .app-header{background:transparent!important;border-color:transparent;box-shadow:none;padding:20px 40px}
+body:has(#login-panel:not([hidden])) .brand-mark{background:#277461;border-radius:50%;width:32px;height:32px;font-size:20px}
+body:has(#login-panel:not([hidden])) .brand strong{font-weight:600;font-size:21px}
+body:has(#login-panel:not([hidden])) .app-header button,body:has(#login-panel:not([hidden])) .language-control select{background:transparent;border-color:#718d7d30;color:inherit;box-shadow:none;border-radius:30px;font-size:11px}
+body:has(#login-panel:not([hidden])) main{padding:20px 40px 40px}
+#login-panel{display:grid;grid-template-columns:1.08fr 1fr;gap:0;width:100%;max-width:1200px;min-height:660px;margin:clamp(0px,3vh,32px) auto;background:#fafcf8;border:1px solid #cad6cc;border-radius:26px;overflow:hidden;box-shadow:0 25px 80px #18332809;--welcome-ink:#1d302b;--welcome-muted:#6c7c70;--welcome-line:#dce3db;--welcome-input:#f1f5ef;--welcome-button:#254f40;--welcome-button-ink:#fff}
+[data-theme=dark] #login-panel{background:#18231e;border-color:#324138;box-shadow:0 30px 90px #0002;--welcome-ink:#eff4eb;--welcome-muted:#a1afa4;--welcome-line:#3b4b40;--welcome-input:#202e25;--welcome-button:#c1ddac;--welcome-button-ink:#1c3625}
+#login-panel[hidden]{display:none}
+#login-panel{align-items:stretch}
+#login-panel .login-story{display:block;min-width:0;padding:0;margin:0;position:relative}
+.welcome-visual{height:100%;min-height:660px;position:relative;isolation:isolate;overflow:hidden;background:#43594a}
+.welcome-visual>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:66% center}
+.welcome-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0c231d22 0%,#0c231d00 32%,#10291e40 53%,#10291ef2 100%)}
+#login-panel .welcome-heading{position:absolute;left:38px;right:28px;bottom:56px;color:#fff}
+#login-panel .welcome-heading .eyebrow{font-size:9px;font-weight:500;letter-spacing:2px;color:#d5e0ce;margin:0 0 20px}
+#login-panel .welcome-heading h1{font-size:clamp(34px,3.6vw,50px);letter-spacing:-1.8px;line-height:1.1;font-weight:500;margin:0 0 18px;color:#fff}
+#login-panel .welcome-heading>p{display:block;font-size:12px;line-height:1.7;max-width:330px;color:#d0ddcc;margin:0}
+.welcome-photo-caption{position:absolute;left:38px;bottom:20px;font-size:8px;letter-spacing:.3px;color:#bdcbb7}
+#login-panel .login-card{background:transparent!important;box-shadow:none;border:0;border-radius:0;max-width:none;margin:0;padding:64px clamp(30px,4.6vw,68px);display:flex;align-items:center;min-width:0;color:var(--welcome-ink)}
+#login-panel #login-view,#login-panel #signup-view{width:100%;min-width:0}
+.auth-kicker{display:block;font-size:11px;letter-spacing:.3px;color:var(--welcome-muted);margin-bottom:13px}
+#login-panel .login-card h2{font-size:34px;line-height:1.15;font-weight:550;letter-spacing:-1.2px;color:var(--welcome-ink);margin:0 0 12px}
+#login-panel .login-card #login-view>p{font-size:12px;color:var(--welcome-muted);margin:0 0 35px;line-height:1.7}
+#login-panel #login-form{display:flex;flex-direction:column;gap:21px;margin:0}
+#login-panel #login-form>label{display:block;font-size:11px;font-weight:500;margin:0;color:var(--welcome-ink)}
+#login-panel #login-form input,#login-panel #signup-form input,#login-panel #signup-form select{display:block;width:100%;min-height:50px;margin:9px 0 0;background:var(--welcome-input);color:var(--welcome-ink);border:1px solid var(--welcome-line);border-radius:9px;padding:12px 14px;font-size:14px;font-weight:400;transition:border-color .18s,box-shadow .18s}
+#login-panel input:focus{outline:2px solid #78a88e;outline-offset:2px;box-shadow:none}
+#login-panel .auth-submit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;margin-top:7px;padding:13px 17px;border-radius:9px;border-color:var(--welcome-button);background:var(--welcome-button);color:var(--welcome-button-ink);font-size:12px;font-weight:600;box-shadow:none;transition:filter .2s,transform .2s}
+#login-panel .auth-submit:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.auth-new-account{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:21px;flex-wrap:wrap}
+.auth-new-account>span{color:var(--welcome-muted);font-size:11px}
+#login-panel .auth-new-account .auth-switch{display:inline-flex;align-items:center;width:auto;min-height:36px;padding:5px 3px;margin:0;border:0;background:none;border-radius:3px;color:var(--welcome-ink);font-weight:600;font-size:11px;text-underline-offset:4px}
+#login-panel .auth-new-account .auth-switch:hover{text-decoration:underline;transform:none}
+#login-panel .privacy-note{border:0;border-top:1px solid var(--welcome-line);border-radius:0;background:none;padding:19px 0 0;margin:24px 0 0;font-size:9px;line-height:1.75;color:var(--welcome-muted)}
+#login-panel #signup-view>h2{font-size:27px;margin-bottom:24px}
+#login-panel #signup-view>.eyebrow{color:var(--welcome-muted)}
+#login-panel #signup-form>label{color:var(--welcome-ink)}
+#login-panel #signup-form .auth-assignment-note,#login-panel #signup-form .auth-field-hint{color:var(--welcome-muted);border-color:var(--welcome-line)}
+#login-panel #signup-form button.primary{background:var(--welcome-button);color:var(--welcome-button-ink);border-color:var(--welcome-button);box-shadow:none}
+#login-panel #signup-back{border-color:var(--welcome-line);color:var(--welcome-ink);background:none}
+#login-panel{animation:entry-appear .55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes entry-appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1600px){#login-panel{margin-top:5vh}}
+@media(max-width:1000px){#login-panel{min-height:620px;grid-template-columns:1fr 1fr}.welcome-visual{min-height:620px}#login-panel .login-card{padding:40px 30px}#login-panel .login-card h2{font-size:29px}#login-panel .welcome-heading{left:28px;right:22px}.welcome-photo-caption{left:28px}}
+@media(max-width:760px){body:has(#login-panel:not([hidden])) .app-header{padding:16px 18px;gap:8px;min-height:70px}body:has(#login-panel:not([hidden])) .brand{gap:8px}body:has(#login-panel:not([hidden])) .brand strong{font-size:19px}body:has(#login-panel:not([hidden])) .brand-mark{width:27px;height:27px;font-size:18px}body:has(#login-panel:not([hidden])) .app-header button{padding:7px 10px;font-size:9px}body:has(#login-panel:not([hidden])) .language-control select{font-size:10px}body:has(#login-panel:not([hidden])) main{padding:5px 18px 28px}#login-panel{display:flex;flex-direction:column-reverse;min-height:0;max-width:480px;margin:7px auto 0;border-radius:20px}#login-panel .login-card{padding:31px 24px 28px}#login-panel .login-card h2{font-size:29px;margin-bottom:10px}.auth-kicker{font-size:10px;margin-bottom:11px}#login-panel .login-card #login-view>p{font-size:11px;margin-bottom:26px}#login-panel #login-form{gap:17px}#login-panel #login-form input{min-height:48px}#login-panel .auth-submit{min-height:49px}.auth-new-account{margin-top:13px}#login-panel .privacy-note{margin-top:18px;padding-top:14px;font-size:8px}.welcome-visual{min-height:210px;height:210px}.welcome-visual>img{object-position:center 42%}#login-panel .welcome-heading{left:22px;bottom:32px;right:20px}#login-panel .welcome-heading h1{font-size:27px;line-height:1.1;letter-spacing:-.8px;margin:0}#login-panel .welcome-heading .eyebrow,#login-panel .welcome-heading>p{display:none}.welcome-photo-caption{left:auto;right:16px;bottom:10px;font-size:7px}.welcome-photo-shade{background:linear-gradient(90deg,#0c231de8,#0c231d08 95%)}}
+@media(prefers-reduced-motion:reduce){#login-panel{animation:none}#login-panel button,#login-panel input{transition:none}}
