@@ -1,51 +1,24 @@
-// Temporary database, no production timetable changes, no camera or real push.
-const {chromium,expect}=require('@playwright/test');
-const {spawn,execFileSync}=require('node:child_process');
-const {randomUUID}=require('node:crypto');
-const path=require('node:path'),fs=require('node:fs');
-const root=path.resolve(__dirname,'..'),origin='https://localhost:9443',runId=randomUUID();
-let browser,server,log='';const pause=ms=>new Promise(r=>setTimeout(r,ms));
+// Isolated timetable UI integration. No production data or physical camera.
+const {chromium,expect}=require('@playwright/test'),{spawn,execFileSync}=require('node:child_process'),{randomUUID}=require('node:crypto'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),origin='https://localhost:9443',id=randomUUID(),pause=ms=>new Promise(r=>setTimeout(r,ms));let browser,server,log='';
+async function json(p,method,url,data){const r=await p.request.fetch(origin+url,{method,headers:{Origin:origin},data});expect(r.ok(),await r.text()).toBe(true);return r.json();}
 (async()=>{try{
- server=spawn(path.join(root,'.venv/Scripts/python.exe'),['tests/browser_server.py'],{cwd:root,env:{...process.env,PYTHONUTF8:'1',TEST_RUN_ID:runId},stdio:['ignore','pipe','pipe']});
- server.stdout.on('data',d=>log+=d);server.stderr.on('data',d=>log+=d);
- browser=await chromium.launch({channel:'msedge',headless:true});const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1366,height:900}});const page=await context.newPage(),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- for(let n=0;n<60;n++){try{if((await(await page.request.get(origin+'/_test/id')).json()).id===runId)break;}catch{}await pause(200);}
- expect((await(await page.request.get(origin+'/_test/id')).json()).id).toBe(runId);
- await page.goto(origin);await page.locator('#login-form [name=password]').fill('test-password-only-123');await page.locator('#login-form button').click();await expect(page.locator('#workspace')).toBeVisible();
- const group=(await(await page.request.post(origin+'/api/groups',{headers:{Origin:origin},data:{name:'146'}})).json()).id;
- await page.reload();await page.locator('.sidebar [data-tab=schedule]').click();
- const form=page.locator('#shift-form'),preview=page.locator('#shift-preview');
- await expect(preview.locator('.shift-preview-lesson')).toHaveCount(3);await expect(preview).toContainText('08:00 — 09:30');await expect(preview).toContainText('11:20 — 12:50');
- await expect(page.locator('#shift-save')).toBeDisabled();
- await form.locator('[name=group_id]').selectOption(String(group));await form.locator('[name=room]').fill('218');
- await form.locator('[data-shift=afternoon]').click();await expect(preview).toContainText('13:00 — 14:30');await expect(preview).toContainText('16:20 — 17:50');
- await form.locator('[name=lessons_count]').fill('2');await expect(preview.locator('.shift-preview-lesson')).toHaveCount(2);await expect(form.locator('[data-shift=afternoon]')).toHaveAttribute('aria-pressed','false');
- await form.locator('[data-shift=afternoon]').click();await page.locator('#shift-today').click();await expect(form.locator('[data-weekday][aria-pressed=true]')).toHaveCount(1);
- fs.mkdirSync(path.join(root,'reports'),{recursive:true});
- for(const lang of ['ru','kk']){
-  await page.locator('#language-select').selectOption(lang);
-  for(const theme of ['dark','light']){
-   if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('#theme-toggle').click();
-   for(const width of [375,768,1366]){
-    await page.setViewportSize({width,height:width===375?812:900});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    const dayGeometry=await form.locator('[data-weekday]').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
-    expect(Math.max(...dayGeometry)-Math.min(...dayGeometry),'Weekdays should remain one compact row').toBeLessThan(1);
-    await expect(form.locator('[name=room]')).toHaveValue('218');await expect(preview).toContainText('16:20 — 17:50');
-    await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,behavior:'instant'});});
-    await page.screenshot({path:path.join(root,`reports/schedule-template-${lang}-${theme}-${width}-synthetic.png`),fullPage:true});
-   }
-  }
- }
- await page.locator('#language-select').selectOption('ru');await page.locator('#shift-save').click();await expect(page.locator('#shift-status')).toContainText('Добавлено пар: 3.');
- await expect(page.locator('#schedule-list .schedule-row')).toHaveCount(3);
- await page.locator('#shift-save').click();await expect(page.locator('#shift-status')).toContainText('Уже были в расписании: 3.');
- await expect(page.locator('#schedule-list .schedule-row')).toHaveCount(3);
- await page.locator('#language-select').selectOption('kk');await expect(page.locator('#shift-status')).toContainText('Қосылған сабақтар: 0.');await page.locator('#language-select').selectOption('ru');
- await form.locator('[name=start]').fill('14:00');await page.locator('#shift-save').click();await expect(page.locator('#shift-status')).toContainText('уже заняты');await expect(page.locator('#schedule-list .schedule-row')).toHaveCount(3);
- await form.locator('[name=start]').fill('23:00');await expect(page.locator('#shift-save')).toBeDisabled();await expect(page.locator('#shift-missing')).toContainText('до полуночи');
- expect(errors).toEqual([]);console.log('Schedule template passed: presets/preview, 12 RU/KK theme/viewport layouts, preserved edits, atomic save, repeat skips duplicates, conflict keeps existing, midnight blocked. Synthetic database only.');
- }catch(e){console.error(e);console.error(log.slice(-1800));process.exitCode=1;}
- finally{await browser?.close();if(server){try{execFileSync('taskkill',['/PID',String(server.pid),'/T','/F'],{stdio:'ignore'});}catch{}}}
-})();
+ server=spawn(path.join(root,'.venv/Scripts/python.exe'),['tests/browser_server.py'],{cwd:root,env:{...process.env,PYTHONUTF8:'1',TEST_RUN_ID:id},stdio:['ignore','pipe','pipe']});server.stdout.on('data',v=>log+=v);server.stderr.on('data',v=>log+=v);
+ browser=await chromium.launch({channel:'msedge',headless:true});const c=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1366,height:900}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ for(let i=0;i<80;i++){try{if((await(await p.request.get(origin+'/_test/id')).json()).id===id)break;}catch{}await pause(200);}expect((await(await p.request.get(origin+'/_test/id')).json()).id).toBe(id);
+ await p.goto(origin);await p.locator('#login-form [name=password]').fill('test-password-only-123');await p.locator('#login-form button').click();await expect(p.locator('#workspace')).toBeVisible();
+ const group=await json(p,'POST','/api/groups',{name:'146'}),other=await json(p,'POST','/api/groups',{name:'145'});await json(p,'POST','/api/accounts',{name:'Тестовый куратор',login:'schedule.curator',password:'schedule-curator-only-123',role:'teacher',group_ids:[group.id]});
+ await p.reload();await p.locator('.sidebar [data-tab=schedule]').click();await p.locator('#schedule-group').selectOption(String(group.id));const day=new Date(Date.now()+5*3600000+7*86400000).toISOString().slice(0,10);await p.locator('#schedule-picker input').fill(day);await expect(p.locator('#schedule-list')).toContainText('В этот день пар нет');expect(await p.locator('#shift-form').count()).toBe(0);
+ await p.locator('#schedule-fill').click();const bulk=p.locator('#schedule-bulk-form');await expect(p.locator('.timetable-bulk-row')).toHaveCount(3);for(const [i,title] of ['Математика','Физика','Химия'].entries()){const row=p.locator('.timetable-bulk-row').nth(i);await row.locator('[name=title]').fill(title);await row.locator('[name=room]').fill('218');}await bulk.getByRole('button',{name:'Сохранить день',exact:true}).click();await expect(p.locator('#schedule-bulk-dialog')).not.toBeVisible();await expect(p.locator('#schedule-list .timetable-lesson')).toHaveCount(3);
+ await p.locator('#schedule-add').click();const form=p.locator('#schedule-form');await form.locator('[name=title]').fill('История');await form.locator('[name=start]').fill('13:00');await form.locator('[name=end]').fill('14:30');await form.getByRole('button',{name:'Сохранить пару'}).click();await expect(p.locator('#schedule-list .timetable-lesson')).toHaveCount(4);
+ const first=p.locator('#schedule-list .timetable-lesson').first();await first.getByRole('button',{name:'Изменить',exact:true}).click();await form.locator('[name=title]').fill('Алгебра');await form.getByRole('button',{name:'Сохранить пару'}).click();await expect(first).toContainText('Алгебра');
+ await first.locator('summary').click();await first.getByRole('button',{name:'Изменить на дату',exact:true}).click();const xf=p.locator('#exception-form');await xf.locator('[name=title]').fill('Геометрия');await xf.locator('[name=room]').fill('301');await xf.locator('[name=reason]').fill('Замена преподавателя');await xf.getByRole('button',{name:'Сохранить изменение'}).click();await expect(first).toContainText('Геометрия');await expect(first).toContainText('301');
+ const second=p.locator('#schedule-list .timetable-lesson').nth(1);await second.locator('summary').click();await second.getByRole('button',{name:'Изменить на дату',exact:true}).click();await xf.locator('[name=cancelled]').check();await xf.locator('[name=reason]').fill('Отмена занятия');await xf.getByRole('button',{name:'Сохранить изменение'}).click();await expect(second).toContainText('Пара отменена');
+ await second.locator('summary').click();await second.getByRole('button',{name:'Вернуть обычное расписание',exact:true}).click();await p.locator('dialog[open]').getByRole('button',{name:'Вернуть',exact:true}).click();await expect(second).not.toContainText('Пара отменена');
+ const last=p.locator('#schedule-list .timetable-lesson').last();await last.locator('summary').click();await last.getByRole('button',{name:'Удалить из расписания'}).click();await p.locator('dialog[open]').getByRole('button',{name:'Удалить',exact:true}).click();await expect(p.locator('#schedule-list .timetable-lesson')).toHaveCount(3);
+ for(const lang of ['ru','kk']){await p.locator('#language-select').selectOption(lang);for(const theme of ['dark','light']){await p.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);for(const width of [375,768,1366]){await p.setViewportSize({width,height:900});await pause(220);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await p.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});await p.screenshot({path:path.join(root,`reports/timetable-${lang}-${theme}-${width}-synthetic.png`),fullPage:true});}}}
+ await p.setViewportSize({width:375,height:900});await p.locator('#language-select').selectOption('ru');await first.locator('summary').click();await first.getByRole('button',{name:'Изменить пару',exact:true}).click();await expect(form).toBeVisible();expect(await p.locator('#schedule-dialog').evaluate(e=>e.getBoundingClientRect().width)).toBeLessThan(375);await form.getByRole('button',{name:'Отмена',exact:true}).click();
+ await p.locator('#logout').click();await expect(p.locator('#login-panel')).toBeVisible();await p.locator('#login-form [name=login]').fill('schedule.curator');await p.locator('#login-form [name=password]').fill('schedule-curator-only-123');await p.locator('#login-form button').click();await expect(p.locator('#recipient-workspace')).toBeVisible();await p.locator('#curator-mobile-nav [data-curator-tab=schedule]').click();await p.locator('#curator-schedule-picker input').fill(day);await expect(p.locator('#curator-schedule-list')).toContainText('Геометрия');await expect(p.locator('#curator-schedule-list')).toContainText('301');expect(await p.locator('#curator-schedule-list button').count()).toBe(0);expect((await p.request.get(origin+'/api/schedules/day?group_id='+other.id+'&day='+day)).status()).toBe(403);
+ for(const width of [375,1366]){await p.setViewportSize({width,height:900});await pause(220);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await p.screenshot({path:path.join(root,`reports/timetable-curator-${width}-synthetic.png`),fullPage:true});}expect(errors).toEqual([]);
+ console.log('Timetable passed: named subjects, bulk/single CRUD, date transfer/cancel/restore, numbered lessons, curator resolved day, scoped groups, mobile edit, 12 RU/KK theme/viewport layouts.');
+}catch(e){console.error(e);console.error(log.slice(-2000));process.exitCode=1;}finally{await browser?.close();if(server?.pid)try{execFileSync('taskkill',['/PID',String(server.pid),'/T','/F'],{stdio:'ignore'});}catch{}}})();

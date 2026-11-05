@@ -247,11 +247,11 @@ async function screenshot(page,name){
     const tomorrow=(new Date(Date.now()+5*3600000).getUTCDay()+6+1)%7;
     await json(admin,'POST','/api/schedules',{group_id:firstGroup.id,weekday:tomorrow,title:'Математика',room:'203',start:'09:00',end:'10:30'});
     await json(admin,'POST','/api/schedules',{group_id:secondGroup.id,weekday:tomorrow,title:'Физика',room:'204',start:'09:00',end:'10:30'});
-    await curatorPage.locator('.curator-nav [data-curator-tab=schedule]').click();
+    await curatorPage.locator('.curator-nav [data-curator-tab=schedule]').click();await curatorPage.locator('#curator-schedule-picker input').fill(new Date(Date.now()+5*3600000+86400000).toISOString().slice(0,10));
     await expect(curatorPage.locator('#curator-schedule-list')).toContainText('Математика');
     await expect(curatorPage.locator('#curator-schedule-list')).toContainText('203');
     await expect(curatorPage.locator('#curator-schedule-list')).not.toContainText('Физика');
-    expect(await curatorPage.locator('.curator-schedule-day').evaluate(day=>day.getBoundingClientRect().height)).toBeLessThan(180);
+    expect(await curatorPage.locator('#curator-schedule-list .timetable-lesson').evaluate(day=>day.getBoundingClientRect().height)).toBeLessThan(180);
     await curatorPage.locator('#attendance-group').selectOption(String(secondGroup.id));
     await expect(curatorPage.locator('#curator-schedule-list')).toContainText('Физика');
     await expect(curatorPage.locator('#curator-schedule-list')).not.toContainText('Математика');
@@ -259,7 +259,7 @@ async function screenshot(page,name){
     await curatorPage.locator('.curator-nav [data-curator-tab=reports]').click();
     await expect(curatorPage.locator('#report-workspace')).toBeVisible();
     await expect(curatorPage.locator('#report-group')).toHaveValue(String(secondGroup.id));
-    await curatorPage.locator('#report-group').selectOption(String(firstGroup.id));
+    await curatorPage.locator('#attendance-group').selectOption(String(firstGroup.id));
     await expect(curatorPage.locator('#attendance-group')).toHaveValue(String(firstGroup.id));
     await screenshot(curatorPage,'curator-reports-desktop-synthetic.png');
     await curatorPage.setViewportSize({width:375,height:812});

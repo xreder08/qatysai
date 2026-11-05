@@ -60,6 +60,7 @@ def evaluate(attendance,db,now):
     # The durable per-curator unique key makes restart/repeated ticks idempotent.
     for lesson in db.execute('''SELECT * FROM lessons WHERE schedule_id IS NOT NULL
         AND ended_at IS NOT NULL AND ended_at<=? AND ended_at>? AND cancelled=0''',(now,now-600)).fetchall():
+        if not lesson['planned_end'] or lesson['ended_at']<lesson['planned_end'] or now<lesson['planned_end']:continue
         end=min(lesson['ended_at'],lesson['planned_end'] or lesson['ended_at'])
         duration=end-lesson['started_at']
         if duration<p['arrival_grace_minutes']*60:continue

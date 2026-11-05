@@ -121,6 +121,7 @@ def create_app(settings=None, vision=None):
             origin=request.headers.get('origin')
             allowed_origins={str(request.base_url).rstrip('/')}
             if settings.frontend_origin:allowed_origins.add(settings.frontend_origin)
+            if settings.backend_origin:allowed_origins.add(settings.backend_origin)
             if not origin or origin not in allowed_origins:
                 return JSONResponse({'detail':'Недопустимый источник запроса'},status_code=403)
         try:response=await call_next(request)
@@ -216,7 +217,7 @@ def create_app(settings=None, vision=None):
     @app.get('/api/me')
     async def me(request:Request,identity=Depends(user)):
         if identity['role']=='parent':return {key:identity[key] for key in ('login','name','role')}
-        phone_base=settings.frontend_origin if settings.frontend_origin and request.headers.get('origin')==settings.frontend_origin else f'https://{settings.phone_host}:{settings.port}'
+        phone_base=(settings.backend_origin or settings.frontend_origin) if settings.frontend_origin and request.headers.get('origin')==settings.frontend_origin else f'https://{settings.phone_host}:{settings.port}'
         return {'login':identity['login'],'name':identity['name'],'role':identity['role'],'model':settings.model,'det_size':settings.det_size,'gallery_version':state['store'].version,'phone_base':phone_base}
 
     @app.get('/api/groups')
@@ -293,6 +294,19 @@ def create_app(settings=None, vision=None):
             camera=db.execute('SELECT * FROM cameras WHERE token_hash=? AND active=1',(digest(header[7:]),)).fetchone()
         if camera is None:raise HTTPException(401,'Доступ камеры отозван')
         return dict(camera)
+
+    @app.post('/api/camera/direct-link')
+    async def direct_camera_link(request:Request):
+        camera=camera_auth(request)
+        if not settings.backend_origin or not settings.frontend_origin or request.headers.get('origin')!=settings.frontend_origin:return {'url':None}
+        code=secrets.token_urlsafe(24)
+        # Reuse the existing one-use device activation. Never put a device token
+        # in a URL. The old device token is rotated only after successful use.
+        with state['store'].lock,state['store'].db() as db:
+            changed=db.execute('UPDATE cameras SET activation_hash=?,activation_expires=? WHERE id=? AND active=1 AND token_hash=?',
+                (digest(code),time.time()+600,camera['id'],camera['token_hash'])).rowcount
+            if not changed:raise HTTPException(401,'Доступ камеры отозван')
+        return {'url':settings.backend_origin+'/phone/'+code+'?start=1'}
 
     @app.post('/api/camera/preview')
     async def preview_upload(request:Request):

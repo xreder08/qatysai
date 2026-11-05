@@ -1,4 +1,6 @@
 import time
+from datetime import datetime
+from app.attendance import LOCAL_TZ
 from test_schedule import prepare
 from test_alerts import notices
 from test_curator_push import subscribe
@@ -57,3 +59,13 @@ def test_late_arrival_reports_timestamp_minutes_and_no_full_absence(rig,jpg,monk
     for seconds in range(1210,5400,10):state['attendance'].observe(cid,[{'person_id':pid,'attendance_ok':True}],base+seconds)
     monkeypatch.setattr(time,'time',lambda:base+5401);state['attendance'].tick()
     assert not notices(state,'lesson_absence')
+
+
+def test_editing_active_schedule_never_claims_whole_pair_absence(rig,jpg,monkeypatch):
+    c,state,gid,pid,cid,base=lesson90(rig,jpg,monkeypatch)
+    for seconds in range(0,1501,10):state['attendance'].observe(cid,[],base+seconds)
+    monkeypatch.setattr(time,'time',lambda:base+1501)
+    sid=c.get('/api/schedules').json()[0]['id']
+    plan={'group_id':gid,'weekday':datetime.fromtimestamp(base,LOCAL_TZ).weekday(),'title':'Новая версия','room':'Lab','start':'09:00','end':'10:30'}
+    assert c.put(f'/api/schedules/{sid}',json=plan).status_code==200
+    state['attendance'].tick();assert not notices(state,'lesson_absence')

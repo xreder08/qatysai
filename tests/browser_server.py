@@ -19,7 +19,7 @@ class BrowserVision(FakeVision):
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='ai-camera-browser-test-') as folder:
-        settings=Settings(folder);settings.password='test-password-only-123';settings.login='admin';settings.phone_host='localhost';settings.port=9443;settings.push_enabled=False
+        settings=Settings(folder);settings.password='test-password-only-123';settings.login='admin';settings.phone_host='localhost';settings.port=9443;settings.push_enabled=False;settings.backend_origin=''
         engine=BrowserVision();app=create_app(settings,engine);engine.state=app.state.prototype
         @app.get('/_test/id')
         async def test_id():return {'id':os.environ.get('TEST_RUN_ID')}

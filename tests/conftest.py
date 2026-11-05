@@ -23,7 +23,7 @@ class FakeVision:
 
 @pytest.fixture
 def rig(tmp_path):
-    settings=Settings(tmp_path);settings.password='test-password-only-123';settings.login='admin';settings.enroll_hold=0;settings.push_enabled=False
+    settings=Settings(tmp_path);settings.password='test-password-only-123';settings.login='admin';settings.enroll_hold=0;settings.push_enabled=False;settings.backend_origin='';settings.frontend_origin=''
     engine=FakeVision();app=create_app(settings,engine)
     with TestClient(app,base_url='https://testserver',headers={'Origin':'https://testserver'}) as client:
         yield client,app.state.prototype,engine,settings

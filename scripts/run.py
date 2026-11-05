@@ -3,7 +3,9 @@ import os,sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from dotenv import load_dotenv
-load_dotenv(ROOT/'.env')
+# A restarted worker must see the current tunnel URLs, not stale values that
+# the long-running Windows supervisor inherited from an older .env.
+load_dotenv(ROOT/'.env',override=True)
 import uvicorn
 if __name__=='__main__':
     if not (ROOT/'certs'/'server.pem').exists():

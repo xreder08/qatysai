@@ -11,6 +11,7 @@ def register_stream(app,state,settings,cookie):
     def local_socket(ws):
         origins={'https://'+ws.headers.get('host','')}
         if settings.frontend_origin:origins.add(settings.frontend_origin)
+        if settings.backend_origin:origins.add(settings.backend_origin)
         if ws.url.scheme!='wss' or ws.headers.get('origin') not in origins:return False
         if ws.client.host in {'testclient','testserver'}:return True
         try:return ipaddress.ip_address(ws.client.host).is_private

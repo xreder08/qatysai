@@ -5,6 +5,11 @@ from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 
+def save_backend(origin):
+    env=ROOT/'.env';content=env.read_text('utf-8')
+    content=re.sub(r'^PUBLIC_BACKEND_ORIGIN=.*\n?','',content,flags=re.M)
+    env.write_text(content.rstrip()+'\nPUBLIC_BACKEND_ORIGIN='+origin+'\n',encoding='utf-8')
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--site',required=True,help='Exact production Vercel HTTPS origin')
@@ -21,6 +26,7 @@ def main():
         try:
             with urllib.request.urlopen(old['backend_url']+'/health',timeout=8) as response:
                 if response.status==200:
+                    save_backend(old['backend_url'])
                     print(old['backend_url']);return
         except Exception:pass
     log=data/'public-tunnel.log';console=data/'public-tunnel-console.log'
@@ -37,6 +43,7 @@ def main():
         found=re.search(r'https://[a-z0-9-]+\.trycloudflare\.com',text)
         if found:
             backend=found.group();state.write_text(json.dumps({'pid':child.pid,'backend_url':backend,'frontend_origin':site},indent=2))
+            save_backend(backend)
             print(backend);return
         time.sleep(.5)
     raise SystemExit('Tunnel URL not ready; see data/public-tunnel-console.log')

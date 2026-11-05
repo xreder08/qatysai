@@ -16,6 +16,12 @@ class Settings:
         # Explicit public frontend only. Local HTTPS and private-network checks
         # remain in force at the laptop; the tunnel connects over loopback TLS.
         self.frontend_origin = os.getenv('PUBLIC_FRONTEND_ORIGIN', '').rstrip('/')
+        self.backend_origin = os.getenv('PUBLIC_BACKEND_ORIGIN', '').rstrip('/')
+        if self.backend_origin:
+            from urllib.parse import urlsplit
+            url=urlsplit(self.backend_origin)
+            if url.scheme!='https' or not url.netloc or url.path or url.query or url.fragment or url.username or url.password:
+                raise ValueError('PUBLIC_BACKEND_ORIGIN must be one HTTPS origin')
         if self.frontend_origin:
             from urllib.parse import urlsplit
             url=urlsplit(self.frontend_origin)

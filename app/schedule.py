@@ -22,6 +22,9 @@ class ScheduleTemplateIn(BaseModel):
     lesson_minutes:int=Field(default=90,ge=15,le=180)
     break_minutes:int=Field(default=10,ge=0,le=60)
 
+class ScheduleBatchIn(BaseModel):
+    lessons:list[ScheduleIn]=Field(min_length=1,max_length=8)
+
 class CorrectionIn(BaseModel):
     status:str
     reason:str=Field(min_length=3,max_length=300)
@@ -46,6 +49,21 @@ def register_schedule(app,state,user,admin):
             if identity['role']!='admin':rows=[r for r in rows if db.execute('SELECT 1 FROM user_groups WHERE user_id=? AND group_id=?',(identity['id'],r['group_id'])).fetchone()]
         return rows
 
+    @app.get('/api/schedules/day')
+    async def day_schedule(group_id:int,day:str,identity=Depends(user)):
+        from datetime import datetime
+        from .attendance import day_bounds,LOCAL_TZ
+        stamp,_=day_bounds(day)
+        with state['store'].db() as db:
+            scope(db,identity,group_id)
+            group=db.execute('SELECT name FROM groups WHERE id=?',(group_id,)).fetchone()
+            if not group:raise HTTPException(404,'Группа не найдена')
+            plans=sorted(state['attendance'].day_plans(db,datetime.fromtimestamp(stamp,LOCAL_TZ),group_id),key=lambda p:p['start_minute'])
+            for number,plan in enumerate(plans,1):
+                exception=db.execute('SELECT id,reason FROM schedule_exceptions WHERE schedule_id=? AND day=?',(plan['id'],day)).fetchone()
+                plan.update(lesson_number=number,exception_id=exception['id'] if exception else None,reason=exception['reason'] if exception else '')
+        return {'group_id':group_id,'group_name':group['name'],'day':day,'lessons':plans}
+
     def save(db,p,sid=None):
         begin,end=minute(p.start),minute(p.end)
         if begin>=end:raise HTTPException(422,'Конец пары должен быть позже начала, в тот же день')
@@ -63,6 +81,13 @@ def register_schedule(app,state,user,admin):
     async def create(payload:ScheduleIn,identity=Depends(admin)):
         with state['store'].lock,state['store'].db() as db:sid=save(db,payload)
         state['attendance'].tick();return {'id':sid}
+
+    @app.post('/api/schedules/batch')
+    async def create_batch(payload:ScheduleBatchIn,identity=Depends(admin)):
+        if len({(p.group_id,p.weekday) for p in payload.lessons})!=1:raise HTTPException(422,'Выберите одну группу и один день недели')
+        with state['store'].lock,state['store'].db() as db:
+            ids=[save(db,p) for p in payload.lessons]
+        state['attendance'].tick();return {'created':len(ids),'ids':ids}
 
     @app.post('/api/schedules/template')
     async def create_template(payload:ScheduleTemplateIn,identity=Depends(admin)):
@@ -111,7 +136,7 @@ def register_schedule(app,state,user,admin):
             scope(db,identity,lesson['group_id'])
             if not db.execute('SELECT 1 FROM persons p WHERE id=? AND expires>? AND EXISTS(SELECT 1 FROM person_memberships m WHERE m.person_id=p.id AND m.group_id=? AND m.started_at<=? AND (m.ended_at IS NULL OR m.ended_at>?))',(pid,time.time(),lesson['group_id'],lesson['ended_at'] or time.time(),lesson['started_at'])).fetchone():raise HTTPException(404,'Ученик не найден')
             db.execute('INSERT INTO attendance_corrections(lesson_id,person_id,status,reason,actor,created_at) VALUES(?,?,?,?,?,?)',(lid,pid,payload.status,payload.reason.strip(),identity['login'],time.time()))
-            if payload.status!='auto':db.execute("UPDATE attendance_notices SET resolved_at=COALESCE(resolved_at,?) WHERE lesson_id=? AND person_id=? AND kind IN ('entry_missing','long_absence')",(time.time(),lid,pid))
+            if payload.status!='auto':db.execute("UPDATE attendance_notices SET resolved_at=COALESCE(resolved_at,?) WHERE lesson_id=? AND person_id=? AND kind IN ('entry_missing','long_absence','lesson_missing','lesson_absence','missed_next_lesson','late')",(time.time(),lid,pid))
             state['attendance']._summary_minute=None
         return {'ok':True}
 
