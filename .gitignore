@@ -20,3 +20,5 @@ vercel-static/
 *.onnx
 *.pt
 *.ckpt
+.vercel
+.env*
