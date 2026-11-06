@@ -15,6 +15,9 @@ function message(s){return new Promise((resolve,reject)=>{const timer=setTimeout
  expect((await(await context.request.get('https://localhost:9443/_test/id')).json()).id).toBe(id);
  for(let i=0;i<50;i++){try{if((await context.request.get(origin+'/health')).ok())break;}catch{}await delay(100);}
  expect((await context.request.get(origin+'/api/persons')).status()).toBe(401);
+ const recovered=await context.request.get(origin+'/api/_test/relay-error?mode=recover');expect(recovered.status()).toBe(200);expect((await recovered.json()).attempts).toBe(2);
+ const failed=await context.request.get(origin+'/api/_test/relay-error?mode=always');expect(failed.status()).toBe(503);expect(failed.headers()['content-type']).toContain('application/json');expect((await failed.json()).upstream_status).toBe(530);expect(await failed.text()).not.toContain('<html>');
+ const mutation=await context.request.post(origin+'/api/_test/relay-error?mode=mutation',{headers:{Origin:origin},data:{}});expect(mutation.status()).toBe(503);const counts=await(await context.request.get('https://localhost:9443/_test/relay-count')).json();expect(counts['GET:always']).toBe(2);expect(counts['POST:mutation']).toBe(1);
  expect((await context.request.post(origin+'/api/auth/login',{headers:{Origin:'https://evil.example'},data:{login:'admin',password:'test-password-only-123'}})).status()).toBe(403);
  const login=await context.request.post(origin+'/api/auth/login',{headers:{Origin:origin},data:{login:'admin',password:'test-password-only-123'}});expect(login.status()).toBe(200);
  const cookie=login.headers()['set-cookie'].split(';')[0];expect(login.headers()['set-cookie']).toContain('HttpOnly');expect(login.headers()['set-cookie']).toContain('Secure');

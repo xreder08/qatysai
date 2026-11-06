@@ -4,8 +4,14 @@ import {t} from './i18n.js';
 // Preview has its own 640px stream; these dimensions are ideals, not guarantees.
 export const CAPTURE={width:1920,height:1080,fps:30,sendWidth:1920,jpegQuality:.85,intervalMs:250};
 export async function api(path,options={}){
- const headers={...options.headers};if(options.body&&!(options.body instanceof Blob)){headers['Content-Type']='application/json';options.body=JSON.stringify(options.body);}
- const response=await fetch(path,{credentials:'include',...options,headers});let data;try{data=await response.json();}catch{throw new Error('Сервер вернул непонятный ответ');}
+ const headers={...options.headers};let body=options.body;if(body&&!(body instanceof Blob)){headers['Content-Type']='application/json';body=JSON.stringify(body);}
+ let response;try{response=await fetch(path,{credentials:'include',...options,body,headers});}catch(error){if(error.name==='AbortError')throw error;throw new Error(t('Не удалось связаться с сервером. Проверьте интернет и повторите действие.'));}
+ if(response.status===204)return null;
+ let data;try{data=await response.json();}catch{
+  const status=response.status;
+  const label=status===401?'Сессия истекла. Войдите снова.':status===413?'Кадр слишком большой. Уменьшите разрешение и повторите.':status===429?'Слишком много запросов. Подождите немного и повторите.':status>=500?'Связь с сервером на ноутбуке временно прервалась. Подождите несколько секунд и повторите действие.':'Не удалось получить данные. Обновите страницу и повторите действие.';
+  const error=new Error(t(label)+' (HTTP '+status+')');error.status=status;throw error;
+ }
  if(!response.ok){const e=new Error(typeof data.detail==='string'?data.detail:Array.isArray(data.detail)?data.detail.map(d=>({student_phone:'Телефон студента',parent_phone:'Телефон родителя',home_address:'Домашний адрес',tax_id:'ИИН / ИНН'}[d.loc?.at(-1)]||'Поле')+': '+d.msg.replace(/^Value error, /,'')).join('; '):'Проверьте введённые данные');e.status=response.status;throw e;}return data;
 }
 export async function openCamera(video,facing='user',deviceId=''){

@@ -17,19 +17,43 @@ function target(req){
 }
 function allowed(req){return !req.headers.origin?['GET','HEAD'].includes(req.method):req.headers.origin===origin;}
 function headers(req){return {...Object.fromEntries(Object.entries(req.headers).filter(([key])=>!hops.has(key))),host:upstream.host,origin};}
-function failure(res,code,message){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify({detail:message}));}
+function failure(res,code,message,extra={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify({detail:message,...extra}));}
 const server=http.createServer((req,res)=>{
  if(!allowed(req))return failure(res,403,'Недопустимый источник запроса');
  let dest;try{dest=target(req);}catch{return failure(res,404,'Не найдено');}
  if(dest.pathname.startsWith('/ws/'))return failure(res,426,'Требуется WebSocket');
- const remote=https.request(dest,{method:req.method,headers:headers(req),agent,timeout:25000},response=>{
-  const responseHeaders=Object.fromEntries(Object.entries(response.headers).filter(([key])=>!hops.has(key)));
-  responseHeaders['cache-control']='no-store';res.writeHead(response.statusCode,responseHeaders);response.pipe(res);
- });
- remote.on('timeout',()=>remote.destroy());
- remote.on('error',()=>{if(!res.headersSent)failure(res,503,'Сервер на ноутбуке недоступен. Проверьте, что QatysAI и туннель включены.');else res.destroy();});
- let bytes=0;req.on('data',data=>{bytes+=data.length;if(bytes>6_100_000){remote.destroy();if(!res.headersSent)failure(res,413,'Слишком большой запрос');}});
- req.on('aborted',()=>remote.destroy());res.on('close',()=>remote.destroy());req.pipe(remote);
+ let remote,timer,finished=false,bytes=0;
+ const unavailable='Связь с сервером на ноутбуке временно прервалась. Подождите несколько секунд и повторите действие.';
+ function fail(code,message,extra){if(finished||res.destroyed||res.writableEnded)return;finished=true;failure(res,code,message,extra);}
+ function retry(attempt){
+  // Only reads can be replayed. Never repeat login, registration or notification
+  // mutations after an ambiguous upstream failure.
+  if(attempt!==0||!['GET','HEAD'].includes(req.method)||finished||res.headersSent||res.destroyed)return false;
+  timer=setTimeout(()=>send(1),350);return true;
+ }
+ function send(attempt){
+  if(finished||res.destroyed)return;
+  let responded=false;
+  const outgoing=https.request(dest,{method:req.method,headers:headers(req),agent,timeout:25000},response=>{
+   responded=true;
+   const status=response.statusCode||502,type=String(response.headers['content-type']||'').toLowerCase();
+   if(status>=500&&!type.includes('json')){
+    response.on('error',()=>{});
+    response.resume();
+    if(retry(attempt))return;
+    fail(503,unavailable+' (HTTP '+status+')',{upstream_status:status});return;
+   }
+   const responseHeaders=Object.fromEntries(Object.entries(response.headers).filter(([key])=>!hops.has(key)));
+   responseHeaders['cache-control']='no-store';res.writeHead(status,responseHeaders);response.pipe(res);
+   response.on('error',()=>res.destroy());
+  });
+  remote=outgoing;
+  outgoing.on('timeout',()=>outgoing.destroy());
+  outgoing.on('error',()=>{if(responded)return;if(res.headersSent)res.destroy();else if(!retry(attempt))fail(503,unavailable);});
+  if(attempt===0)req.pipe(outgoing);else outgoing.end();
+ }
+ req.on('data',data=>{bytes+=data.length;if(bytes>6_100_000){fail(413,'Слишком большой запрос');remote?.destroy();}});
+ req.on('aborted',()=>{finished=true;clearTimeout(timer);remote?.destroy();});res.on('close',()=>{finished=true;clearTimeout(timer);remote?.destroy();});send(0);
 });
 const wss=new WebSocketServer({noServer:true,maxPayload:200001,perMessageDeflate:false});
 server.on('upgrade',(req,socket,head)=>{

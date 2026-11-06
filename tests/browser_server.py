@@ -24,6 +24,16 @@ if __name__=='__main__':
         engine=BrowserVision();app=create_app(settings,engine);engine.state=app.state.prototype
         @app.get('/_test/id')
         async def test_id():return {'id':os.environ.get('TEST_RUN_ID')}
+        from fastapi import Request
+        from fastapi.responses import HTMLResponse
+        relay_attempts={}
+        @app.api_route('/api/_test/relay-error',methods=['GET','POST'])
+        async def relay_error(request:Request,mode:str='always'):
+            key=request.method+':'+mode;relay_attempts[key]=relay_attempts.get(key,0)+1
+            if mode=='recover' and relay_attempts[key]>1:return {'ok':True,'attempts':relay_attempts[key]}
+            return HTMLResponse('<html>Simulated Cloudflare error; never expose this page</html>',status_code=530)
+        @app.get('/_test/relay-count')
+        async def relay_count():return relay_attempts
         @app.post('/_test/presentation-mode')
         async def presentation_mode(hidden:bool):
             engine.presentation_hidden=hidden
