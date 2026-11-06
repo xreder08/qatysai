@@ -33,7 +33,7 @@ def main():
     # A fresh log lets us extract only this instance's temporary public hostname.
     if log.exists():log= data/('public-tunnel-'+str(int(time.time()))+'.log')
     with console.open('ab',buffering=0) as output:
-        child=subprocess.Popen([args.cloudflared,'tunnel','--no-autoupdate','--protocol','http2','--url','https://127.0.0.1:8443',
+        child=subprocess.Popen([args.cloudflared,'tunnel','--no-autoupdate','--protocol','http2','--edge-ip-version','4','--url','https://127.0.0.1:8443',
             '--http-host-header','localhost:8443','--origin-server-name','localhost',
             '--origin-ca-pool',str(ROOT/'certs/local-ca.pem'),'--loglevel','info','--logfile',str(log)],
             cwd=ROOT,stdout=output,stderr=output,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
