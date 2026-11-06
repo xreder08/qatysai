@@ -77,7 +77,7 @@ class Store:
             ''')
             with_columns=[r['name'] for r in db.execute('PRAGMA table_info(push_tests)')]
             if 'message_id' not in with_columns:db.execute('ALTER TABLE push_tests ADD COLUMN message_id INTEGER REFERENCES curator_messages(id) ON DELETE CASCADE')
-            for field,definition in [('kind',"TEXT NOT NULL DEFAULT 'admin_test'"),('person_id','INTEGER REFERENCES persons(id) ON DELETE CASCADE'),('camera_id','INTEGER REFERENCES cameras(id)'),('day','TEXT')]:
+            for field,definition in [('kind',"TEXT NOT NULL DEFAULT 'admin_test'"),('person_id','INTEGER REFERENCES persons(id) ON DELETE CASCADE'),('camera_id','INTEGER REFERENCES cameras(id)'),('day','TEXT'),('resolved_at','REAL')]:
                 if field not in [r['name'] for r in db.execute('PRAGMA table_info(curator_messages)')]:db.execute(f'ALTER TABLE curator_messages ADD COLUMN {field} {definition}')
             db.execute("CREATE UNIQUE INDEX IF NOT EXISTS wrong_room_once ON curator_messages(user_id,person_id,camera_id,day) WHERE kind='wrong_room'")
             for notice_table in ('attendance_notices','curator_messages','notifications'):

@@ -115,13 +115,14 @@ class PushService:
                 body='Тестовое уведомление. Посещаемость учеников не изменена.'
                 if test['message_id']:
                     with self.store.db() as db:
-                        message=db.execute("SELECT m.* FROM curator_messages m WHERE id=? AND dismissed_at IS NULL AND (person_id IS NULL OR EXISTS(SELECT 1 FROM persons p JOIN user_groups ug ON ug.group_id=p.group_id WHERE p.id=m.person_id AND ug.user_id=m.user_id AND p.expires>strftime('%s','now')))",(test['message_id'],)).fetchone()
+                        message=db.execute("SELECT m.* FROM curator_messages m WHERE id=? AND dismissed_at IS NULL AND resolved_at IS NULL AND (person_id IS NULL OR EXISTS(SELECT 1 FROM persons p JOIN user_groups ug ON ug.group_id=p.group_id WHERE p.id=m.person_id AND ug.user_id=m.user_id AND p.expires>strftime('%s','now')))",(test['message_id'],)).fetchone()
                     if not message:
                         with self.store.db() as db:db.execute("UPDATE push_tests SET status='failed' WHERE id=?",(test['id'],))
                         continue
                     body=message['message']
                     if message['kind']=='wrong_room':title='QatysAI · Другой кабинет'
                     elif message['kind']=='demo_absence':title='QatysAI · Сообщение администратора'
+                    elif message['kind'].startswith('presentation_'):title='QatysAI · Показ · '+LABELS.get(message['kind'].removeprefix('presentation_'),'Посещаемость')
                 if sub and now-test['created_at']<120:
                     try:code=self.sender(json.loads(sub['subscription']),{'title':title,'body':body,'tag':'qatysai-test-'+str(test['id']),'url':'/'})
                     except Exception:code=503

@@ -31,7 +31,7 @@ class Tracker:
         if len(matches)>1 and score-matches[1][0]<.2:return True
         return t.person_id is None or self.store.person(t.person_id) is None or now-t.last_embedding>=2
 
-    def update(self,camera_id,faces,group_id=None,now=None):
+    def update(self,camera_id,faces,group_id=None,now=None,record_events=True):
         now=time.monotonic() if now is None else now
         tracks=self.cameras.setdefault(camera_id,{})
         for tid in list(tracks):
@@ -93,7 +93,7 @@ class Tracker:
             status='recognized' if person else ('confirming' if candidate is not None else ('uncertain' if 'Не уверен' in e['reason'] else 'unknown'))
             # A held identity remains visible; no events on poor quality or conflicting frames.
             wrote=False
-            if person and candidate==person['id'] and not e['reason']:
+            if record_events and person and candidate==person['id'] and not e['reason']:
                 wrote=self.store.event(person['id'],camera_id,e['similarity'])
             output.append({'track_id':t.id,'bbox':e['face'].bbox.tolist(),'name':person['name'] if person else None,
                            'person_id':person['id'] if person else None,'status':status,'similarity':round(e['similarity'],4),

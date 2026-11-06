@@ -19,7 +19,7 @@ export function noticeIcon(kind){
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[kind]||paths.bell);svg.append(path);return svg;
 }
 export function noticeDesign(n){
- const [title,tone,icon]=categories[n.kind]||['Новое сообщение','info','bell'];
+ const [title,tone,icon]=categories[n.kind?.replace(/^presentation_/,'')]||['Новое сообщение','info','bell'];
  const body=(n.message||'').replace(/^Сообщение администратора:\s*/,'').replace(/\s*Отметки посещаемости не изменены\.$/,'');
  return {title,tone:n.resolved_at?'neutral':tone,icon,body};
 }

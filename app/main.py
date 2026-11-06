@@ -62,6 +62,8 @@ def create_app(settings=None, vision=None):
         from .push import PushService
         state['push']=PushService(state['store'],settings)
         state['tracker']=Tracker(settings,state['store'])
+        from .presentation import Presentation
+        state['presentation']=Presentation(state,settings)
         state['vision']=vision or await asyncio.to_thread(Vision,settings)
         state['ready']=True
         log.info('QatysAI ready: model=%s, detector=%s, providers=%s. No frame storage.',settings.model,settings.det_size,state['vision'].providers)
@@ -92,6 +94,7 @@ def create_app(settings=None, vision=None):
         task=asyncio.create_task(cleanup())
         try:yield
         finally:
+            state['presentation'].close()
             task.cancel()
             push_task.cancel()
             try:await task
@@ -350,6 +353,7 @@ def create_app(settings=None, vision=None):
         state['busy'].add(cid)
         try:
             image=await frame_body(request)
+            presentation=await asyncio.to_thread(state['presentation'].for_camera,cid)
             async with state['engine_lock']:
                 def process():
                     start=time.perf_counter();faces=state['vision'].detect_all(image,size=640 if max(image.shape[:2])<=640 else settings.det_size);detected=time.perf_counter()
@@ -358,10 +362,10 @@ def create_app(settings=None, vision=None):
                         if not state['vision'].quality_reason(face) and state['tracker'].needs_embedding(cid,face):state['vision'].describe(image,face)
                         face.quality['embedding_updated']=face.embedding is not None
                     embedded=time.perf_counter()
-                    effective_group=state['attendance'].camera_group(camera)
+                    effective_group=presentation['group_id'] if presentation else state['attendance'].camera_group(camera)
                     if state.get('camera_groups',{}).get(cid)!=effective_group:state['tracker'].cameras.pop(cid,None)
                     state.setdefault('camera_groups',{})[cid]=effective_group
-                    results=state['tracker'].update(cid,faces,None if camera['role']=='entrance' else (effective_group if effective_group is not None else camera['group_id']))
+                    results=state['tracker'].update(cid,faces,None if camera['role']=='entrance' else (effective_group if effective_group is not None else camera['group_id']),record_events=not presentation and not state['presentation'].for_camera(cid))
                     h,w=image.shape[:2]
                     for result in results:result['bbox']=[round(v/(w if i%2==0 else h),5) for i,v in enumerate(result['bbox'])]
                     return {'faces':results,'width':w,'height':h,'timing':{'detect_ms':round((detected-start)*1000,1),'embedding_ms':round((embedded-detected)*1000,1),'total_ms':round((time.perf_counter()-start)*1000,1),'recomputed':sum(f.embedding is not None for f in faces)},'gallery_version':state['store'].version}
@@ -372,7 +376,11 @@ def create_app(settings=None, vision=None):
                 state['tracker'].cameras.pop(cid,None)
                 raise
             with state['store'].db() as db:db.execute('UPDATE cameras SET last_seen=? WHERE id=?',(time.time(),cid))
-            await asyncio.to_thread(state['attendance'].observe,cid,result['faces'])
+            if presentation:
+                await asyncio.to_thread(state['presentation'].observe,cid,result['faces'],presentation['id'])
+                result['presentation']=True
+            elif not await asyncio.to_thread(state['presentation'].for_camera,cid):
+                await asyncio.to_thread(state['attendance'].observe,cid,result['faces'])
             result['received_at']=time.time();state['latest'][cid]=result
             return result
         finally:state['busy'].discard(cid)
@@ -516,6 +524,8 @@ def create_app(settings=None, vision=None):
     register_alerts(app,state,user,admin)
     from .schedule import register_schedule
     register_schedule(app,state,user,admin)
+    from .presentation import register_presentation
+    register_presentation(app,state,admin)
     from .reports import register_reports
     register_reports(app,state,user,admin,settings)
     from .exceptions import register_exceptions

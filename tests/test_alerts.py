@@ -145,7 +145,7 @@ def test_entrance_frame_endpoint_never_narrows_candidates(rig,jpg,monkeypatch):
     entrance,token,_=camera(c,gid);c.patch(f'/api/cameras/{entrance}/class',json={'role':'entrance'})
     engine=rig[2];engine.faces=[Face(np.array([10,10,110,110],np.float32),np.zeros((5,2),np.float32),.98,vector(),{'width_px':100,'det_score':.98,'blur':100,'brightness':120})]
     original=state['tracker'].update;seen=[]
-    def track(camera_id,faces,group_id):seen.append(group_id);return original(camera_id,faces,group_id)
+    def track(camera_id,faces,group_id,**options):seen.append(group_id);return original(camera_id,faces,group_id,**options)
     monkeypatch.setattr(state['tracker'],'update',track)
     for _ in range(2):assert c.post('/api/camera/frame',content=jpg,headers={'Authorization':'Bearer '+token}).status_code==200
     assert seen==[None,None]

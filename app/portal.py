@@ -177,7 +177,7 @@ def register_portal(app,state,admin,user):
                 # One camera arrival should not produce two almost identical cards.
                 notifications=[n for n in notifications if n['kind']!='arrived' or not any(
                     x['person_id']==n['person_id'] and abs(x['observed_at']-n['observed_at'])<=120 for x in sightings)]+sightings
-            notifications=[{**dict(r),'source':'admin','name':'QatysAI','group_name':'Уведомление','lesson_title':'Сообщение платформы','room':'','resolved_at':None} for r in db.execute("SELECT id,kind,message,created_at observed_at,read_at FROM curator_messages m WHERE user_id=? AND m.dismissed_at IS NULL AND (person_id IS NULL OR EXISTS(SELECT 1 FROM persons p JOIN user_groups ug ON ug.group_id=p.group_id WHERE p.id=m.person_id AND ug.user_id=m.user_id AND p.expires>strftime('%s','now'))) ORDER BY id DESC LIMIT 30",(identity['id'],))]+notifications
+            notifications=[{**dict(r),'source':'admin','name':'QatysAI','group_name':'Уведомление','lesson_title':'Сообщение платформы','room':''} for r in db.execute("SELECT id,kind,message,created_at observed_at,read_at,resolved_at FROM curator_messages m WHERE user_id=? AND m.dismissed_at IS NULL AND (person_id IS NULL OR EXISTS(SELECT 1 FROM persons p JOIN user_groups ug ON ug.group_id=p.group_id WHERE p.id=m.person_id AND ug.user_id=m.user_id AND p.expires>strftime('%s','now'))) ORDER BY id DESC LIMIT 30",(identity['id'],))]+notifications
         return {'role':identity['role'],'people':people,'groups':groups,'events':events,'notifications':notifications,'unread':sum(n['read_at'] is None and n['resolved_at'] is None and n['kind']!='arrived' for n in notifications)}
 
     @app.post('/api/notifications/{nid}/read')

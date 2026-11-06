@@ -15,6 +15,7 @@ class BrowserVision(FakeVision):
         self.proxy=[0,12,-12,0,0][index];self.pitch=[0,0,0,-12,12][index]
         return super().enrollment_face(image)
     def detect_all(self,image,*args,**kwargs):
+        if getattr(self,'presentation_hidden',False):return []
         return [Face(np.array([80,80,300,350],np.float32),np.zeros((5,2)),.99,vector(),{'width_px':220,'det_score':.99,'blur':100,'brightness':120})]
 
 if __name__=='__main__':
@@ -23,6 +24,10 @@ if __name__=='__main__':
         engine=BrowserVision();app=create_app(settings,engine);engine.state=app.state.prototype
         @app.get('/_test/id')
         async def test_id():return {'id':os.environ.get('TEST_RUN_ID')}
+        @app.post('/_test/presentation-mode')
+        async def presentation_mode(hidden:bool):
+            engine.presentation_hidden=hidden
+            return {'ok':True}
         @app.post('/_test/monthly')
         async def monthly_fixture():
             from datetime import datetime
