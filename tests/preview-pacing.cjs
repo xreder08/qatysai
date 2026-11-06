@@ -23,9 +23,13 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    window.WebSocket=Socket;const stop=previewLoop(video,{device_token:'synthetic'},error=>{throw error;},value=>stats=value);
    await new Promise(r=>setTimeout(r,2500));const beforeCongestion=sent;congested=true;await new Promise(r=>setTimeout(r,180));const duringCongestion=sent;congested=false;await new Promise(r=>setTimeout(r,180));const afterRecovery=sent;stop();const atStop=sent;await new Promise(r=>setTimeout(r,100));
    results.push({ack_ms:delay,send_fps:beforeCongestion/2.5,delivered_fps:stats?.fps,peak_in_flight:peak,max_in_flight:PREVIEW.maxInFlight,congestion_skipped:duringCongestion-beforeCongestion<=1,recovered:afterRecovery>duringCongestion,stopped:sent===atStop});
-  }}finally{window.WebSocket=RealSocket;stream.getTracks().forEach(t=>t.stop());}
+  }
+  let created=0,closed=0,slowStats,peak=0,inFlight=0;
+  class SlowSocket{static OPEN=1;constructor(){created++;this.readyState=1;this.closed=false;setTimeout(()=>this.onopen?.(),0);}get bufferedAmount(){return 0;}send(data){if(typeof data==='string'){setTimeout(()=>this.onmessage?.({data:JSON.stringify({type:'ready'})}),0);return;}inFlight++;peak=Math.max(peak,inFlight);setTimeout(()=>{inFlight--;if(!this.closed)this.onmessage?.({data:JSON.stringify({type:'ack'})});},4000);}close(){this.closed=true;closed++;this.readyState=3;this.onclose?.({code:1000});}}
+  window.WebSocket=SlowSocket;const end=previewLoop(video,{device_token:'synthetic'},()=>{},stats=>slowStats=stats);await new Promise(r=>setTimeout(r,5200));results.push({slow_ack:true,created,closed_before_stop:closed,peak_in_flight:peak,max_in_flight:PREVIEW.maxInFlight,delivered_fps:slowStats?.fps});end();
+  }finally{window.WebSocket=RealSocket;stream.getTracks().forEach(t=>t.stop());}
   return results;
  });
- for(const r of results){expect(r.send_fps).toBeGreaterThan(24);expect(r.delivered_fps).toBeGreaterThan(24);expect(r.peak_in_flight).toBeLessThanOrEqual(r.max_in_flight);expect(r.congestion_skipped&&r.recovered&&r.stopped).toBe(true);}
+ for(const r of results){if(r.slow_ack){expect(r.created).toBe(1);expect(r.closed_before_stop).toBe(0);expect(r.peak_in_flight).toBeLessThanOrEqual(r.max_in_flight);expect(r.delivered_fps).toBeGreaterThan(20);continue;}expect(r.send_fps).toBeGreaterThan(24);expect(r.delivered_fps).toBeGreaterThan(24);expect(r.peak_in_flight).toBeLessThanOrEqual(r.max_in_flight);expect(r.congestion_skipped&&r.recovered&&r.stopped).toBe(true);}
  console.log('Preview pacing passed (synthetic):',JSON.stringify(results));
 }catch(e){console.error(e);process.exitCode=1;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}})();

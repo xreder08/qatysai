@@ -261,7 +261,7 @@ async function updateRemote(){
    const times=card.resultFrames,aiFps=times.length>1?(times.length-1)*1000/(times.at(-1)-times[0]):0;
    window.aiCameraMonitorStats??={};window.aiCameraMonitorStats[c.id]={video_fps:stats.fps,recognition_fps:aiFps,relay_ms:stats.relay_ms,total_ms:result?.timing?.total_ms||0};
    if(performance.now()-card.lastPaint>500){card.lastPaint=performance.now();setText(card.status,`Видео ${stats.fps.toFixed(1)} FPS · AI ${aiFps.toFixed(1)} FPS · ${fresh?result.faces.length:0} лиц · детекция ${result?.timing?.detect_ms||0} мс · эмбеддинги ${result?.timing?.embedding_ms||0} мс`);}
-  },()=>{card.placeholder.hidden=false;setText(card.placeholder,'Нет потока. Включите камеру на телефоне и проверьте кабель/сеть.');card.svg.replaceChildren();card.faces.replaceChildren();card.result=null;card.resultFrames=[];if(window.aiCameraMonitorStats)delete window.aiCameraMonitorStats[c.id];setText(card.status,'Не передаёт');},error=>{setText(card.status,error.message);});
+  },(state={})=>{card.svg.replaceChildren();card.faces.replaceChildren();if(state.reconnecting){setText(card.status,'Восстанавливаю видеосвязь… Последний кадр, не прямой эфир.');return;}card.placeholder.hidden=false;setText(card.placeholder,'Нет потока. Включите камеру на телефоне и проверьте кабель/сеть.');if(state.unauthorized)card.img.removeAttribute('src');card.result=null;card.resultFrames=[];if(window.aiCameraMonitorStats)delete window.aiCameraMonitorStats[c.id];setText(card.status,'Не передаёт');},error=>{setText(card.status,error.message);});
  }
  if(!active.length&&!container.children.length){const empty=text('p','Нет камер. Откройте «Камеры» и создайте ссылку.');empty.className='empty-cameras';container.append(empty);}
 }

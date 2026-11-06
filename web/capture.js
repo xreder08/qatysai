@@ -66,7 +66,7 @@ export function recognitionLoop(video,device,onResult,onError){
 export const PREVIEW={width:640,quality:.6,fps:30,maxBufferedBytes:65536,maxInFlight:48};
 export function socketUrl(path){return 'wss://'+location.host+path;}
 export function previewLoop(video,device,onError,onStats){
- let stopped=false,timer,socket,lastSend=0,encoding=false,ready=false,reconnect,watchdog;
+ let stopped=false,timer,socket,lastSend=0,encoding=false,ready=false,reconnect,watchdog,handshake,lastProgress=0;
  let frames=[],rtts=[],pending=[];
  function later(){if(!stopped)timer=setTimeout(send,Math.max(0,1000/PREVIEW.fps-(performance.now()-lastSend)));}
  async function send(){
@@ -83,34 +83,47 @@ export function previewLoop(video,device,onError,onStats){
   catch(e){if(!stopped)onError?.(e);}finally{encoding=false;if(socket===connection&&ready)later();}
  }
  function connect(){
-  if(stopped)return;ready=false;pending=[];socket=new WebSocket(socketUrl('/ws/camera/preview'));
+  if(stopped)return;ready=false;pending=[];socket=new WebSocket(socketUrl('/ws/camera/preview'));handshake=setTimeout(()=>{if(!stopped&&!ready)socket.close();},15000);
   socket.onopen=()=>socket.send(JSON.stringify({device_token:device.device_token}));
-  socket.onmessage=e=>{const message=JSON.parse(e.data);if(message.type==='ready'){ready=true;send();}else if(message.type==='ack'){
-   const now=performance.now(),sent=pending.shift();if(sent===undefined)return;frames.push(now);frames=frames.filter(t=>now-t<2000);rtts.push(now-sent);if(rtts.length>30)rtts.shift();
+  socket.onmessage=e=>{const message=JSON.parse(e.data);if(message.type==='ready'){clearTimeout(handshake);lastProgress=performance.now();ready=true;send();}else if(message.type==='ack'){
+   const now=performance.now(),sent=pending.shift();if(sent===undefined)return;lastProgress=now;frames.push(now);frames=frames.filter(t=>now-t<2000);rtts.push(now-sent);if(rtts.length>30)rtts.shift();
    onStats?.({fps:frames.length>1?(frames.length-1)*1000/(frames.at(-1)-frames[0]):0,network_ms:rtts.reduce((a,b)=>a+b,0)/rtts.length,in_flight:pending.length});
   }};
-  socket.onclose=e=>{ready=false;pending=[];frames=[];clearTimeout(timer);if(stopped)return;if(e.code===1008){const error=new Error('Доступ камеры отозван');error.status=401;onError?.(error);return;}if(e.code===1007){const error=new Error('Некорректный кадр предпросмотра. Обновите страницу камеры.');error.status=422;onError?.(error);return;}reconnect=setTimeout(connect,1000);};
+  socket.onclose=e=>{ready=false;pending=[];frames=[];clearTimeout(timer);clearTimeout(handshake);if(stopped)return;if(e.code===1008){const error=new Error('Доступ камеры отозван');error.status=401;onError?.(error);return;}if(e.code===1007){const error=new Error('Некорректный кадр предпросмотра. Обновите страницу камеры.');error.status=422;onError?.(error);return;}reconnect=setTimeout(connect,1000);};
   socket.onerror=()=>{};
  }
- watchdog=setInterval(()=>{if(pending.length&&performance.now()-pending[0]>3000)socket?.close();},1000);
- connect();return()=>{stopped=true;clearTimeout(timer);clearTimeout(reconnect);clearInterval(watchdog);socket?.close();};
+ // Slow but progressing ACKs are not a dead connection. Closing on the oldest
+ // pending timestamp caused repeated reconnects on mobile networks.
+ watchdog=setInterval(()=>{if(ready&&pending.length&&performance.now()-lastProgress>8000)socket?.close();},1000);
+ connect();return()=>{stopped=true;clearTimeout(timer);clearTimeout(reconnect);clearTimeout(handshake);clearInterval(watchdog);socket?.close();};
 }
 
 export function watchPreview(cameraId,onFrame,onWaiting,onError){
- let stopped=false,socket,reconnect,decoding=false,pending=null,metadata={},currentUrl=null,frames=[];
+ let stopped=false,unauthorized=false,socket,reconnect,decoding=false,pending=null,metadata={},currentUrl=null,frames=[],lastPaint=0,phase='';
+ function waiting(){
+  if(stopped||unauthorized)return;
+  const age=lastPaint?performance.now()-lastPaint:0;
+  if(lastPaint&&age<1500)return;
+  const next=lastPaint&&age<8000?'reconnecting':'offline';
+  if(next===phase)return;phase=next;
+  if(next==='offline')frames=[];
+  onWaiting({reconnecting:next==='reconnecting',has_frame:!!lastPaint,stale_ms:Math.round(age)});
+ }
+ const freshness=setInterval(waiting,250);
  async function paint(){
-  if(decoding||!pending||stopped)return;decoding=true;const item=pending;pending=null;
+  if(decoding||!pending||stopped||unauthorized)return;decoding=true;const item=pending;pending=null;
   const url=URL.createObjectURL(item.blob);
-  try{const probe=new Image();probe.src=url;await probe.decode();if(stopped){URL.revokeObjectURL(url);return;}
+  try{const probe=new Image();probe.src=url;await probe.decode();if(stopped||unauthorized){URL.revokeObjectURL(url);return;}
    const now=performance.now();frames.push(now);frames=frames.filter(t=>now-t<2000);
+   lastPaint=now;phase='live';
    const fps=frames.length>1?(frames.length-1)*1000/(frames.at(-1)-frames[0]):0;
    const previous=currentUrl;currentUrl=url;onFrame(url,item.metadata,{fps,relay_ms:item.metadata.age_ms||0});if(previous)URL.revokeObjectURL(previous);
   }catch{URL.revokeObjectURL(url);}finally{decoding=false;if(pending&&!stopped)paint();}
  }
  function connect(){
   if(stopped)return;socket=new WebSocket(socketUrl('/ws/cameras/'+cameraId+'/preview'));
-  socket.onmessage=e=>{if(typeof e.data==='string'){const data=JSON.parse(e.data);if(data.type==='frame')metadata=data;else if(data.type==='waiting'){frames=[];pending=null;onWaiting();}}else{pending={blob:e.data,metadata};paint();}};
-  socket.onclose=e=>{if(stopped)return;pending=null;onWaiting();if(e.code===1008){onError?.(new Error('Камера недоступна или сессия завершена'));return;}reconnect=setTimeout(connect,1000);};socket.onerror=()=>{};
+  socket.onmessage=e=>{if(typeof e.data==='string'){const data=JSON.parse(e.data);if(data.type==='frame')metadata=data;else if(data.type==='waiting')waiting();}else{pending={blob:e.data,metadata};paint();}};
+  socket.onclose=e=>{if(stopped)return;pending=null;if(e.code===1008){unauthorized=true;clearInterval(freshness);frames=[];if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;onWaiting({reconnecting:false,has_frame:false,unauthorized:true});const error=new Error('Камера недоступна или сессия завершена');error.status=401;onError?.(error);return;}waiting();reconnect=setTimeout(connect,1000);};socket.onerror=()=>{};
  }
- connect();return()=>{stopped=true;clearTimeout(reconnect);pending=null;socket?.close();if(currentUrl)URL.revokeObjectURL(currentUrl);};
+ connect();return()=>{stopped=true;clearTimeout(reconnect);clearInterval(freshness);pending=null;socket?.close();if(currentUrl)URL.revokeObjectURL(currentUrl);};
 }
