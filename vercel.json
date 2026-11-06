@@ -11,6 +11,7 @@
     {"source":"/health","destination":"/api/gateway?__route=/health"},
     {"source":"/ws/:path*","destination":"/api/gateway?__route=/ws/:path*"},
     {"source":"/phone/:code","destination":"/phone.html"},
+    {"source":"/phone","destination":"/phone.html"},
     {"source":"/camera","destination":"/index.html"}
   ],
   "headers": [{"source":"/(.*)","headers":[

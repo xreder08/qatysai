@@ -1,13 +1,50 @@
 import {t} from './i18n.js';
 import {api,openCamera,stopCamera,recognitionLoop,drawFaces,previewLoop} from './capture.js';
-const $=s=>document.querySelector(s),code=location.pathname.split('/').at(-1),key='ai-camera-device-'+code;
-let previewStats={fps:0,network_ms:0},recognitionFrames=[];
-let device,stopPreview,stopLoop,facing='environment',wake,connected=false,lastResult;
+const $=s=>document.querySelector(s),parts=location.pathname.split('/').filter(Boolean),code=parts.length>1?parts.at(-1):'';
+const registryKey='qatysai-phone-devices-v1',lastKey='qatysai-phone-last-device',legacyKey='ai-camera-device-'+code,retryKey='qatysai-phone-activation-'+code;
+let device,stopPreview,stopLoop,facing='environment',wake,connected=false,lastResult,bootTimer,bootBusy=false,starting=false,startVersion=0,pageHidden=false,storageWarning='';
+let wanted=new URLSearchParams(location.search).get('start')==='1',previewStats={fps:0,network_ms:0},recognitionFrames=[],lastAck=0,retryDelay=1000;
 function ui(id,value){const node=$(id);node.dataset.i18n=value;node.textContent=t(value);}
 function status(message){ui('#phone-status',message);}
-async function wakeUp(){try{if('wakeLock'in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen');}catch{}}
-function stop(){connected=false;stopPreview?.();stopPreview=null;stopLoop?.();stopLoop=null;stopCamera($('#phone-video'));$('#phone-boxes').replaceChildren();wake?.release().catch(()=>{});wake=null;status('Отключено');$('#phone-start').disabled=!device;}
-async function start(){stop();$('#phone-start').disabled=true;try{const direct=await api('/api/camera/direct-link',{method:'POST',headers:{Authorization:'Bearer '+device.device_token}});if(direct.url){const target=new URL(direct.url);if(target.protocol!=='https:')throw new Error('Нужен защищённый адрес камеры');if(target.origin!==location.origin){location.replace(target.href);return;}}await openCamera($('#phone-video'),facing);connected=true;await wakeUp();status('Подключено');ui('#phone-message','');stopPreview=previewLoop($('#phone-video'),device,e=>{if(e.status===401){stop();ui('#phone-message','Доступ камеры отозван');}else{ui('#phone-message',e.message);} },stats=>{previewStats=stats;window.aiCameraVideoStats=stats;});stopLoop=recognitionLoop($('#phone-video'),device,result=>{lastResult=result;const now=performance.now();recognitionFrames.push(now);recognitionFrames=recognitionFrames.filter(t=>now-t<5000);window.aiCameraRecognitionStats={fps:recognitionFrames.length>1?(recognitionFrames.length-1)*1000/(recognitionFrames.at(-1)-recognitionFrames[0]):0,total_ms:result.timing.total_ms};status('Передаю');drawFaces($('#phone-boxes'),$('#phone-video'),result);$('#phone-timing').textContent=`Видео ${previewStats.fps.toFixed(1)} FPS · AI ${window.aiCameraRecognitionStats.fps.toFixed(1)} FPS · ${result.faces.length} лиц · кадр ${result.width}×${result.height} · ${result.timing.total_ms} мс анализа · сеть ${previewStats.network_ms.toFixed(0)} мс`;},e=>{if(e.status===401){stop();device=null;localStorage.removeItem(key);$('#phone-start').disabled=true;ui('#phone-message','Доступ камеры отозван. Нужна новая ссылка.');}else{status('Переподключение');ui('#phone-message',e.name==='AbortError'?'Сервер не ответил, повторяем подключение':e.message);}});}catch(e){stop();ui('#phone-message',e.message);}}
-$('#phone-start').addEventListener('click',start);$('#phone-stop').addEventListener('click',()=>{stop();if(device)api('/api/camera/disconnect',{method:'POST',headers:{Authorization:'Bearer '+device.device_token}}).catch(()=>{});});$('#phone-switch').addEventListener('click',async()=>{facing=facing==='environment'?'user':'environment';if(connected)await start();});
-document.addEventListener('visibilitychange',()=>{if(connected&&document.visibilityState==='visible')wakeUp();});window.addEventListener('pagehide',stop);window.addEventListener('resize',()=>drawFaces($('#phone-boxes'),$('#phone-video'),lastResult));
-(async()=>{try{try{device=JSON.parse(localStorage.getItem(key));}catch{}if(!device){device=await api('/api/camera/activate',{method:'POST',body:{code}});localStorage.setItem(key,JSON.stringify(device));}$('#phone-name').textContent=device.name;$('#phone-start').disabled=false;status('Подключено');ui('#phone-message','Нажмите «Включить камеру» и разрешите доступ.');if(new URLSearchParams(location.search).get('start')==='1')await start();}catch(e){status('Не подключено');ui('#phone-message',e.message);}})();
+function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
+function valid(value){return value&&Number.isInteger(value.camera_id)&&value.camera_id>0&&typeof value.device_token==='string'&&value.device_token.length>=20&&value.device_token.length<=200;}
+function devices(){const values=read(registryKey);return values&&typeof values==='object'&&!Array.isArray(values)?values:{};}
+function save(value){const values=devices();values[value.camera_id]=value;localStorage.setItem(registryKey,JSON.stringify(values));localStorage.setItem(lastKey,String(value.camera_id));if(code)localStorage.setItem(legacyKey,JSON.stringify(value));}
+function canonical(){if(device){const query=new URLSearchParams({camera:String(device.camera_id)});if(wanted)query.set('start','1');history.replaceState(null,'','/phone?'+query);}}
+function forget(){if(!device)return;const id=device.camera_id,values=devices();delete values[id];try{localStorage.setItem(registryKey,JSON.stringify(values));for(const key of Object.keys(localStorage)){if(key.startsWith('ai-camera-device-')&&read(key)?.camera_id===id)localStorage.removeItem(key);}if(localStorage.getItem(lastKey)===String(id))localStorage.removeItem(lastKey);}catch{}device=null;}
+async function wakeUp(version=startVersion){try{if('wakeLock'in navigator&&document.visibilityState==='visible'){if(wake&&!wake.released)return;const lock=await navigator.wakeLock.request('screen');if(version!==startVersion||!connected||!wanted||pageHidden){await lock.release();return;}wake=lock;}}catch{}}
+function stop(pause=false){startVersion++;if(!pause){wanted=false;clearTimeout(bootTimer);canonical();}connected=false;stopPreview?.();stopPreview=null;stopLoop?.();stopLoop=null;stopCamera($('#phone-video'));$('#phone-boxes').replaceChildren();wake?.release().catch(()=>{});wake=null;lastAck=0;status('Отключено');$('#phone-start').disabled=!device;}
+function transmissionError(error){if(error.status===401){stop();forget();$('#phone-start').disabled=true;ui('#phone-message','Доступ камеры отозван. В админке нажмите «Подключить телефон».');}else{status('Переподключение');ui('#phone-message',error.name==='AbortError'?'Сервер не ответил, повторяем подключение':error.message);}}
+async function start(){
+ if(starting||!device||pageHidden)return;starting=true;wanted=true;stop(true);canonical();$('#phone-start').disabled=true;const version=startVersion;let restartAfterCancel=false;
+ try{
+  // The page, saved credential, APIs and WSS all stay on one stable origin.
+  // No request or redirect to a temporary tunnel domain before opening media.
+  await openCamera($('#phone-video'),facing);if(version!==startVersion||!wanted){restartAfterCancel=true;stopCamera($('#phone-video'));return;}connected=true;await wakeUp(version);if(version!==startVersion||!wanted||pageHidden){restartAfterCancel=true;return;}status('Подключаю передачу…');ui('#phone-message',storageWarning);previewStats={fps:0,network_ms:0};recognitionFrames=[];
+  stopPreview=previewLoop($('#phone-video'),device,transmissionError,stats=>{lastAck=performance.now();previewStats=stats;window.aiCameraVideoStats=stats;status('Передаю');ui('#phone-message',storageWarning);});
+  stopLoop=recognitionLoop($('#phone-video'),device,result=>{lastResult=result;const now=performance.now();recognitionFrames.push(now);recognitionFrames=recognitionFrames.filter(t=>now-t<5000);window.aiCameraRecognitionStats={fps:recognitionFrames.length>1?(recognitionFrames.length-1)*1000/(recognitionFrames.at(-1)-recognitionFrames[0]):0,total_ms:result.timing.total_ms};drawFaces($('#phone-boxes'),$('#phone-video'),result);$('#phone-timing').textContent=`Видео ${previewStats.fps.toFixed(1)} FPS · AI ${window.aiCameraRecognitionStats.fps.toFixed(1)} FPS · ${result.faces.length} лиц · ${result.width}×${result.height} · ${result.timing.total_ms} мс`;},transmissionError);
+ }catch(error){if(version===startVersion&&wanted){stop(true);ui('#phone-message',error.message);}else restartAfterCancel=true;}finally{starting=false;$('#phone-start').disabled=!device;if(restartAfterCancel&&wanted&&!pageHidden&&document.visibilityState==='visible'&&!connected)queueMicrotask(start);}
+}
+async function boot(){
+ if(bootBusy)return;clearTimeout(bootTimer);bootBusy=true;
+ try{
+  const requested=new URLSearchParams(location.search).get('camera');
+  device=code?read(legacyKey):devices()[requested||localStorage.getItem(lastKey)];if(!valid(device))device=null;
+  if(!device){
+   if(!code){status('Не подключено');ui('#phone-message','В этом браузере камера ещё не подключена. Откройте ссылку из админки: «Камеры» → «Подключить телефон».');return;}
+   let retry=localStorage.getItem(retryKey);if(!retry){retry=crypto.randomUUID();localStorage.setItem(retryKey,retry);}
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);try{device=await api('/api/camera/activate',{method:'POST',body:{code,retry_key:retry},signal:controller.signal});}finally{clearTimeout(timeout);}
+  }
+  try{save(device);storageWarning='';}catch{storageWarning='Браузер не сохраняет подключение. Откройте страницу в обычном режиме браузера.';}
+  canonical();$('#phone-name').textContent=device.name;$('#phone-start').disabled=false;status('Готово к подключению');ui('#phone-message',storageWarning||'Нажмите «Включить камеру» и разрешите доступ.');retryDelay=1000;if(wanted)await start();
+ }catch(error){status('Не подключено');ui('#phone-message',error.message);if(['SecurityError','QuotaExceededError'].includes(error.name)){ui('#phone-message','Браузер не сохраняет подключение. Откройте страницу в обычном режиме браузера.');return;}if(!error.status||(error.status>=200&&error.status<300)||error.status>=500){status('Переподключение');bootTimer=setTimeout(boot,retryDelay);retryDelay=Math.min(10000,retryDelay*2);}}
+ finally{bootBusy=false;}
+}
+$('#phone-start').addEventListener('click',start);
+$('#phone-stop').addEventListener('click',()=>{stop();if(device)api('/api/camera/disconnect',{method:'POST',headers:{Authorization:'Bearer '+device.device_token}}).catch(()=>{});});
+$('#phone-switch').addEventListener('click',async()=>{facing=facing==='environment'?'user':'environment';if(connected)await start();});
+window.addEventListener('online',()=>{if(wanted&&!connected&&device)start();else if(!device)boot();});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!wanted)return;if(!device){boot();return;}const video=$('#phone-video');if(!connected||!video.srcObject?.getVideoTracks().some(track=>track.readyState==='live'))await start();else{await video.play().catch(()=>{});await wakeUp();}});
+window.addEventListener('pagehide',()=>{pageHidden=true;stop(true);});window.addEventListener('pageshow',()=>{pageHidden=false;if(wanted&&!connected){if(device)start();else boot();}});window.addEventListener('resize',()=>drawFaces($('#phone-boxes'),$('#phone-video'),lastResult));
+setInterval(()=>{if(connected&&(!lastAck||performance.now()-lastAck>6000)){status('Переподключение');ui('#phone-message','Видео включено. Восстанавливаю передачу на сервер…');}},2000);
+boot();

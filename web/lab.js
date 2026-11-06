@@ -146,9 +146,20 @@ function renderCameras(){
   const remove=text('button','Удалить камеру');remove.className='danger';remove.onclick=async()=>{if(!await confirmAction('Удалить камеру «'+c.name+'»? Доступ телефона закроется. Прошлые события сохранятся.'))return;await withButton(remove,async()=>{try{await api('/api/cameras/'+c.id,{method:'DELETE'});await refresh();tell('Камера удалена');}catch(e){tell(e.message,true);}});};menuButtons.push(remove);
   const more=text('button','Ещё');more.setAttribute('aria-label','Ещё действия камеры '+c.name);
   const menu=personActionMenu(more,menuButtons,'camera-'+c.id);menu.addEventListener('toggle',event=>{if(event.newState==='open')row.dataset.dirty='true';else delete row.dataset.dirty;});
-  actions.append(configure,more,menu);header.append(content,actions);row.append(header,settings);container.append(row);
+  const connect=text('button','Подключить телефон');connect.type='button';connect.className='primary';connect.disabled=!c.active;connect.setAttribute('aria-label','Подключить телефон: '+c.name);connect.onclick=()=>withButton(connect,()=>openCameraConnection(c));
+  actions.append(connect,configure,more,menu);header.append(content,actions);row.append(header,settings);container.append(row);
  }
  if(!cameras.length){const empty=text('p','Камер пока нет. Добавьте первое устройство.');empty.className='empty-state';container.append(empty);}
+}
+async function openCameraConnection(camera){
+ try{
+  const result=await api('/api/cameras/'+camera.id+'/connection',{method:'POST'}),url=(me.phone_base||location.origin)+result.activation_path+'?start=1';
+  const dialog=document.createElement('dialog');dialog.className='timetable-dialog';const body=document.createElement('div');body.className='camera-connect-dialog';
+  const title=text('h2',camera.name,false),note=text('p','Откройте эту ссылку на телефоне. Она действует 10 минут. После подключения камера запоминается в браузере.');
+  const link=text('a',url,false);link.href=url;link.className='camera-connect-link';link.target='_blank';link.rel='noopener noreferrer';
+  const copy=text('button','Скопировать ссылку');copy.type='button';copy.className='primary';const feedback=text('p','');feedback.setAttribute('role','status');copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);setText(feedback,'Ссылка скопирована');}catch{setText(feedback,'Выделите ссылку и скопируйте её вручную');}};
+  const close=text('button','Закрыть');close.type='button';close.onclick=()=>dialog.close();const footer=document.createElement('footer');footer.append(copy,close);body.append(title,note,link,text('p','Группа, кабинет и история камеры сохраняются. После активации старое подключение будет заменено.'),feedback,footer);dialog.append(body);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+ }catch(error){tell(error.message,true);}
 }
 function calendarKey(t){const d=new Date(t*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function filteredEvents(){const search=$('#event-search').value.trim().toLowerCase(),day=$('#event-date').value;return recentEvents.filter(e=>(!day||calendarKey(e.observed_at)===day)&&(!search||(e.name+' '+e.camera+' '+e.room).toLowerCase().includes(search)));}

@@ -26,18 +26,14 @@ def test_day_resolution_batch_atomicity_and_scope(rig):
     c.post('/api/auth/logout');assert c.get('/api/schedules/day',params={'group_id':gid,'day':day}).status_code==401
 
 
-def test_direct_camera_handoff_one_use_rotation_and_origins(rig):
+def test_camera_stays_on_stable_frontend_origin(rig):
     c,state,engine,s=rig;s.frontend_origin='https://qatysai.example';s.backend_origin='https://laptop.example';login(c)
     cid,token,_=camera(c)
+    assert c.get('/api/me',headers={'Origin':s.frontend_origin}).json()['phone_base']==s.frontend_origin
     assert c.post('/api/camera/direct-link',headers={'Origin':s.frontend_origin}).status_code==401
-    response=c.post('/api/camera/direct-link',headers={'Origin':s.frontend_origin,'Authorization':'Bearer '+token})
-    assert response.status_code==200 and token not in response.text
-    code=response.json()['url'].split('/phone/')[1].split('?')[0]
-    assert c.post('/api/camera/activate',json={'code':code},headers={'Origin':'https://laptop.example.evil'}).status_code==403
-    new=c.post('/api/camera/activate',json={'code':code},headers={'Origin':s.backend_origin})
-    assert new.status_code==200 and new.json()['camera_id']==cid
-    assert c.post('/api/camera/activate',json={'code':code},headers={'Origin':s.backend_origin}).status_code==410
-    assert c.post('/api/camera/direct-link',headers={'Origin':s.frontend_origin,'Authorization':'Bearer '+token}).status_code==401
-    assert c.get('/api/persons',headers={'Origin':s.backend_origin,'Authorization':'Bearer '+new.json()['device_token']}).status_code==200
+    assert c.post('/api/camera/direct-link',headers={'Origin':s.frontend_origin,'Authorization':'Bearer '+token}).json()=={'url':None}
+    s.backend_origin='https://new-laptop.example'
+    assert c.post('/api/camera/direct-link',headers={'Origin':s.frontend_origin,'Authorization':'Bearer '+token}).json()=={'url':None}
+    assert c.get('/api/me',headers={'Origin':s.frontend_origin}).json()['phone_base']==s.frontend_origin
     c.post('/api/auth/logout')
-    assert c.get('/api/persons',headers={'Origin':s.backend_origin,'Authorization':'Bearer '+new.json()['device_token']}).status_code==401
+    assert c.get('/api/persons',headers={'Authorization':'Bearer '+token}).status_code==401

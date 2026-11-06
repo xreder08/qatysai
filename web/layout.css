@@ -127,3 +127,5 @@ body[data-role=parent] #parent-notices,body[data-role=teacher] #report-workspace
  body[data-role=parent] #parent-notices,body[data-role=teacher] #report-workspace{scroll-margin-top:190px}
 }
 @media(max-width:600px){.phone main{padding:10px;gap:8px}.phone .phone-toolbar .language-control select{width:122px;min-height:40px;font-size:11px}.phone .phone-controls button{font-size:11px;min-height:46px}}
+
+.camera-connect-dialog{padding:24px;min-width:0}.camera-connect-link{display:block;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;margin:16px 0}.camera-connect-dialog footer{display:flex;gap:10px;flex-wrap:wrap;padding:0}.camera-row-actions{flex-wrap:wrap}

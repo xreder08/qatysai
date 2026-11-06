@@ -48,10 +48,11 @@ class EnrollIn(PersonDetails):
 
 class Activation(BaseModel):
     code:str=Field(min_length=20,max_length=100)
+    retry_key:str|None=Field(default=None,min_length=20,max_length=100)
 
 def create_app(settings=None, vision=None):
     settings=settings or Settings()
-    state={'store':None,'vision':vision,'ready':False,'drafts':{},'busy':set(),'enroll_busy':set(),'latest':{},'previews':{},'revoked_cameras':set()}
+    state={'store':None,'vision':vision,'ready':False,'drafts':{},'activation_retries':{},'busy':set(),'enroll_busy':set(),'latest':{},'previews':{},'revoked_cameras':set()}
     attempts=defaultdict(deque)
     state['engine_lock']=asyncio.Semaphore(2)
 
@@ -80,6 +81,8 @@ def create_app(settings=None, vision=None):
                 if int(time.monotonic())%30==0:await asyncio.to_thread(state['store'].cleanup)
                 if int(time.monotonic())%10==0:await asyncio.to_thread(state['attendance'].tick)
                 now=time.monotonic()
+                for key in list(state['activation_retries']):
+                    if state['activation_retries'][key]['expires']<=now:state['activation_retries'].pop(key,None)
                 for cid in list(state['previews']):
                     if now-state['previews'][cid]['time']>3:state['previews'].pop(cid,None)
                 for key in list(state['drafts']):
@@ -101,7 +104,7 @@ def create_app(settings=None, vision=None):
             except asyncio.CancelledError:pass
             try:await push_task
             except asyncio.CancelledError:pass
-            state['drafts'].clear();state['previews'].clear();state['latest'].clear();state['ready']=False
+            state['drafts'].clear();state['activation_retries'].clear();state['previews'].clear();state['latest'].clear();state['ready']=False
 
     app=FastAPI(title='QatysAI — local prototype',lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost','127.0.0.1',settings.phone_host,'testserver'])
@@ -171,8 +174,9 @@ def create_app(settings=None, vision=None):
     @app.get('/camera')
     async def home():return FileResponse(web/'index.html')
 
+    @app.get('/phone')
     @app.get('/phone/{code}')
-    async def phone(code:str):return FileResponse(web/'phone.html')
+    async def phone(code:str=''):return FileResponse(web/'phone.html')
 
     @app.get('/manifest.webmanifest')
     async def manifest():return FileResponse(web/'manifest.webmanifest',media_type='application/manifest+json')
@@ -220,7 +224,7 @@ def create_app(settings=None, vision=None):
     @app.get('/api/me')
     async def me(request:Request,identity=Depends(user)):
         if identity['role']=='parent':return {key:identity[key] for key in ('login','name','role')}
-        phone_base=(settings.backend_origin or settings.frontend_origin) if settings.frontend_origin and request.headers.get('origin')==settings.frontend_origin else f'https://{settings.phone_host}:{settings.port}'
+        phone_base=settings.frontend_origin if settings.frontend_origin and request.headers.get('origin')==settings.frontend_origin else f'https://{settings.phone_host}:{settings.port}'
         return {'login':identity['login'],'name':identity['name'],'role':identity['role'],'model':settings.model,'det_size':settings.det_size,'gallery_version':state['store'].version,'phone_base':phone_base}
 
     @app.get('/api/groups')
@@ -277,6 +281,18 @@ def create_app(settings=None, vision=None):
         if not n:raise HTTPException(404,'Камера не найдена')
         return {'ok':True}
 
+    @app.post('/api/cameras/{camera_id}/connection')
+    async def reconnect_camera(camera_id:int,session=Depends(admin)):
+        code=secrets.token_urlsafe(24)
+        with state['store'].lock,state['store'].db() as db:
+            camera=db.execute('SELECT id,name,active FROM cameras WHERE id=? AND deleted_at IS NULL',(camera_id,)).fetchone()
+            if not camera:raise HTTPException(404,'Камера не найдена')
+            if not camera['active']:raise HTTPException(409,'Доступ камеры отозван. Подключение запрещено.')
+            db.execute('UPDATE cameras SET activation_hash=?,activation_expires=? WHERE id=?',(digest(code),time.time()+600,camera_id))
+        # Issuing a replacement link doesn't revoke the working device. Its
+        # credential rotates only after an authorized phone consumes this code.
+        return {'id':camera_id,'name':camera['name'],'activation_path':'/phone/'+code,'expires_in':600}
+
     @app.get('/api/cameras/{camera_id}/result')
     async def camera_result(camera_id:int,session=Depends(admin)):
         return state['latest'].get(camera_id,{'faces':[],'waiting':True})
@@ -285,9 +301,16 @@ def create_app(settings=None, vision=None):
     async def activate(payload:Activation):
         token=secrets.token_urlsafe(32)
         with state['store'].lock,state['store'].db() as db:
+            cached=state['activation_retries'].get(digest(payload.code))
+            if cached and payload.retry_key and cached['retry_hash']==digest(payload.retry_key) and cached['expires']>time.monotonic():
+                valid=db.execute('SELECT id,name FROM cameras WHERE id=? AND active=1 AND deleted_at IS NULL AND token_hash=?',(cached['camera_id'],digest(cached['device_token']))).fetchone()
+                if valid:return {'camera_id':valid['id'],'device_token':cached['device_token'],'name':valid['name']}
             camera=db.execute('SELECT * FROM cameras WHERE activation_hash=? AND activation_expires>? AND active=1',(digest(payload.code),time.time())).fetchone()
-            if camera is None:raise HTTPException(410,'Ссылка истекла или уже использована. Создайте новую камеру')
+            if camera is None:raise HTTPException(410,'Ссылка истекла или уже использована. В админке у этой камеры нажмите «Подключить телефон».')
             db.execute('UPDATE cameras SET token_hash=?,activation_hash=NULL,activation_expires=NULL WHERE id=?',(digest(token),camera['id']))
+            if payload.retry_key:
+                if len(state['activation_retries'])>=256:state['activation_retries'].pop(next(iter(state['activation_retries'])))
+                state['activation_retries'][digest(payload.code)]={'retry_hash':digest(payload.retry_key),'device_token':token,'camera_id':camera['id'],'expires':time.monotonic()+600}
         return {'camera_id':camera['id'],'device_token':token,'name':camera['name']}
 
     def camera_auth(request):
@@ -300,16 +323,10 @@ def create_app(settings=None, vision=None):
 
     @app.post('/api/camera/direct-link')
     async def direct_camera_link(request:Request):
-        camera=camera_auth(request)
-        if not settings.backend_origin or not settings.frontend_origin or request.headers.get('origin')!=settings.frontend_origin:return {'url':None}
-        code=secrets.token_urlsafe(24)
-        # Reuse the existing one-use device activation. Never put a device token
-        # in a URL. The old device token is rotated only after successful use.
-        with state['store'].lock,state['store'].db() as db:
-            changed=db.execute('UPDATE cameras SET activation_hash=?,activation_expires=? WHERE id=? AND active=1 AND token_hash=?',
-                (digest(code),time.time()+600,camera['id'],camera['token_hash'])).rowcount
-            if not changed:raise HTTPException(401,'Доступ камеры отозван')
-        return {'url':settings.backend_origin+'/phone/'+code+'?start=1'}
+        camera_auth(request)
+        # Legacy clients may still call this. Keep their saved credential and
+        # stable frontend origin; never redirect to an ephemeral tunnel domain.
+        return {'url':None}
 
     @app.post('/api/camera/preview')
     async def preview_upload(request:Request):
